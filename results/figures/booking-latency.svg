@@ -1,57 +1,42 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="960" height="540" viewBox="0 0 960 540">
 <rect width="100%" height="100%" fill="white"/>
 <text x="480.0" y="32" text-anchor="middle" font-family="Arial" font-size="22" font-weight="bold">Booking response latency during failover trials</text>
-<text x="480.0" y="56" text-anchor="middle" font-family="Arial" font-size="13" fill="#444">Application Server-Timing for booking requests; values in milliseconds</text>
+<text x="480.0" y="56" text-anchor="middle" font-family="Arial" font-size="13" fill="#444">Booking API response timing during 60s load runs; this is not commit-only latency</text>
 <line x1="85" y1="440.0" x2="925" y2="440.0" stroke="#d7dce2"/>
 <text x="75" y="444.0" text-anchor="end" font-family="Arial" font-size="12" fill="#333">0.00</text>
 <line x1="85" y1="369.0" x2="925" y2="369.0" stroke="#d7dce2"/>
-<text x="75" y="373.0" text-anchor="end" font-family="Arial" font-size="12" fill="#333">29.80</text>
+<text x="75" y="373.0" text-anchor="end" font-family="Arial" font-size="12" fill="#333">20.36</text>
 <line x1="85" y1="298.0" x2="925" y2="298.0" stroke="#d7dce2"/>
-<text x="75" y="302.0" text-anchor="end" font-family="Arial" font-size="12" fill="#333">59.61</text>
+<text x="75" y="302.0" text-anchor="end" font-family="Arial" font-size="12" fill="#333">40.72</text>
 <line x1="85" y1="227.0" x2="925" y2="227.0" stroke="#d7dce2"/>
-<text x="75" y="231.0" text-anchor="end" font-family="Arial" font-size="12" fill="#333">89.41</text>
+<text x="75" y="231.0" text-anchor="end" font-family="Arial" font-size="12" fill="#333">61.09</text>
 <line x1="85" y1="156.0" x2="925" y2="156.0" stroke="#d7dce2"/>
-<text x="75" y="160.0" text-anchor="end" font-family="Arial" font-size="12" fill="#333">119.21</text>
+<text x="75" y="160.0" text-anchor="end" font-family="Arial" font-size="12" fill="#333">81.45</text>
 <line x1="85" y1="85.0" x2="925" y2="85.0" stroke="#d7dce2"/>
-<text x="75" y="89.0" text-anchor="end" font-family="Arial" font-size="12" fill="#333">149.02</text>
+<text x="75" y="89.0" text-anchor="end" font-family="Arial" font-size="12" fill="#333">101.81</text>
 <line x1="85" y1="85" x2="85" y2="440" stroke="#333"/>
 <line x1="85" y1="440" x2="925" y2="440" stroke="#333"/>
 <text transform="translate(22 262.5) rotate(-90)" text-anchor="middle" font-family="Arial" font-size="13">Latency (ms)</text>
-<text x="145.0" y="464" text-anchor="middle" font-family="Arial" font-size="13">recovery-a (sync)</text>
-<rect x="103.0" y="271.8" width="34.4" height="168.2" fill="#2864a5"/>
-<text x="120.2" y="266.8" text-anchor="middle" font-family="Arial" font-size="10">70.60</text>
-<rect x="145.0" y="131.3" width="34.4" height="308.7" fill="#e07a24"/>
-<text x="162.2" y="126.3" text-anchor="middle" font-family="Arial" font-size="10">129.58</text>
-<text x="265.0" y="464" text-anchor="middle" font-family="Arial" font-size="13">recovery-async-1 (async)</text>
-<rect x="223.0" y="301.1" width="34.4" height="138.9" fill="#2864a5"/>
-<text x="240.2" y="296.1" text-anchor="middle" font-family="Arial" font-size="10">58.30</text>
-<rect x="265.0" y="257.8" width="34.4" height="182.2" fill="#e07a24"/>
-<text x="282.2" y="252.8" text-anchor="middle" font-family="Arial" font-size="10">76.50</text>
-<text x="385.0" y="464" text-anchor="middle" font-family="Arial" font-size="13">recovery-async-2 (async)</text>
-<rect x="343.0" y="299.0" width="34.4" height="141.0" fill="#2864a5"/>
-<text x="360.2" y="294.0" text-anchor="middle" font-family="Arial" font-size="10">59.20</text>
-<rect x="385.0" y="229.1" width="34.4" height="210.9" fill="#e07a24"/>
-<text x="402.2" y="224.1" text-anchor="middle" font-family="Arial" font-size="10">88.53</text>
-<text x="505.0" y="464" text-anchor="middle" font-family="Arial" font-size="13">recovery-sync-2 (sync)</text>
-<rect x="463.0" y="404.7" width="34.4" height="35.3" fill="#2864a5"/>
-<text x="480.2" y="399.7" text-anchor="middle" font-family="Arial" font-size="10">14.80</text>
-<rect x="505.0" y="336.6" width="34.4" height="103.4" fill="#e07a24"/>
-<text x="522.2" y="331.6" text-anchor="middle" font-family="Arial" font-size="10">43.40</text>
-<text x="625.0" y="464" text-anchor="middle" font-family="Arial" font-size="13">recovery-sync-3 (sync)</text>
-<rect x="583.0" y="305.6" width="34.4" height="134.4" fill="#2864a5"/>
-<text x="600.2" y="300.6" text-anchor="middle" font-family="Arial" font-size="10">56.40</text>
-<rect x="625.0" y="258.6" width="34.4" height="181.4" fill="#e07a24"/>
-<text x="642.2" y="253.6" text-anchor="middle" font-family="Arial" font-size="10">76.16</text>
-<text x="745.0" y="464" text-anchor="middle" font-family="Arial" font-size="13">recovery-sync-4 (sync)</text>
-<rect x="703.0" y="299.2" width="34.4" height="140.8" fill="#2864a5"/>
-<text x="720.2" y="294.2" text-anchor="middle" font-family="Arial" font-size="10">59.10</text>
-<rect x="745.0" y="243.0" width="34.4" height="197.0" fill="#e07a24"/>
-<text x="762.2" y="238.0" text-anchor="middle" font-family="Arial" font-size="10">82.69</text>
-<text x="865.0" y="464" text-anchor="middle" font-family="Arial" font-size="13">recovery-sync-5 (sync)</text>
-<rect x="823.0" y="280.1" width="34.4" height="159.9" fill="#2864a5"/>
-<text x="840.2" y="275.1" text-anchor="middle" font-family="Arial" font-size="10">67.10</text>
-<rect x="865.0" y="167.4" width="34.4" height="272.6" fill="#e07a24"/>
-<text x="882.2" y="162.4" text-anchor="middle" font-family="Arial" font-size="10">114.44</text>
+<text x="190.0" y="464" text-anchor="middle" font-family="Arial" font-size="13">sync 1</text>
+<rect x="148.0" y="243.3" width="34.4" height="196.7" fill="#2864a5"/>
+<text x="165.2" y="238.3" text-anchor="middle" font-family="Arial" font-size="10">56.40</text>
+<rect x="190.0" y="174.4" width="34.4" height="265.6" fill="#e07a24"/>
+<text x="207.2" y="169.4" text-anchor="middle" font-family="Arial" font-size="10">76.16</text>
+<text x="400.0" y="464" text-anchor="middle" font-family="Arial" font-size="13">sync 2</text>
+<rect x="358.0" y="233.9" width="34.4" height="206.1" fill="#2864a5"/>
+<text x="375.2" y="228.9" text-anchor="middle" font-family="Arial" font-size="10">59.10</text>
+<rect x="400.0" y="151.7" width="34.4" height="288.3" fill="#e07a24"/>
+<text x="417.2" y="146.7" text-anchor="middle" font-family="Arial" font-size="10">82.69</text>
+<text x="610.0" y="464" text-anchor="middle" font-family="Arial" font-size="13">async 1</text>
+<rect x="568.0" y="236.7" width="34.4" height="203.3" fill="#2864a5"/>
+<text x="585.2" y="231.7" text-anchor="middle" font-family="Arial" font-size="10">58.30</text>
+<rect x="610.0" y="173.3" width="34.4" height="266.7" fill="#e07a24"/>
+<text x="627.2" y="168.3" text-anchor="middle" font-family="Arial" font-size="10">76.50</text>
+<text x="820.0" y="464" text-anchor="middle" font-family="Arial" font-size="13">async 2</text>
+<rect x="778.0" y="233.6" width="34.4" height="206.4" fill="#2864a5"/>
+<text x="795.2" y="228.6" text-anchor="middle" font-family="Arial" font-size="10">59.20</text>
+<rect x="820.0" y="131.3" width="34.4" height="308.7" fill="#e07a24"/>
+<text x="837.2" y="126.3" text-anchor="middle" font-family="Arial" font-size="10">88.53</text>
 <rect x="310.0" y="495" width="14" height="14" fill="#2864a5"/>
 <text x="330.0" y="506" font-family="Arial" font-size="12">Median</text>
 <rect x="480.0" y="495" width="14" height="14" fill="#e07a24"/>

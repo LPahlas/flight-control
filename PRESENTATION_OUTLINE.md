@@ -6,20 +6,21 @@ Target a 9–10 minute talk; the live UI and failover demo are outside the
 | Slide | Time | Presenter | What to show and say |
 |---|---:|---|---|
 | 1. Goal and evolution | 0.5 min | A | Project 2 established correct single-primary bookings. Project 3 adds a year-partitioned search catalog and a synchronous booking standby. State the question: can search be spread across nodes without weakening seat correctness or recovery? |
-| 2. System architecture | 1 min | A | Show `architecture.svg`. The catalog nodes contain different year partitions; the booking standby is a full replica of the booking database, not another catalog shard. |
-| 3. Catalog routing | 1 min | A | 2027 routes to `catalog-1`; 2028 routes to `catalog-2`. Search first legs by origin-local date. Connection candidates are routed by their local departure-time window, including both partitions if a layover crosses New Year. |
-| 4. API sequence and seat correctness | 1.5 min | A | Show `api-sequence.svg`. Search reads catalog rows and then checks seat availability. Holds, bookings, and cancellations all use the booking primary; row locks and one transaction protect all itinerary legs. The standby acknowledges synchronous WAL before a successful write returns. The catalog shards never accept booking writes. |
-| 5. Project 2 vs Project 3 load | 1.5 min | B | Show `grader-ab.svg` and `grader-load-p95.svg`. With seed 4340, both versions scored 1.0 on tests 2–5 and passed Test 2 at every offered rate through 40/s. At 40/s, Test 2 p95 server latency was 38.7 ms for Project 2 and 77.4 ms for Project 3. This is a latency trade-off, not a correctness failure; 40/s was the highest tested step, not a proven capacity limit. |
-| 6. One vs two catalog nodes | 1.5 min | B | Show `catalog-latency.svg`, `catalog-trials.svg`, and `catalog-components.svg`. Five alternating paired trials used 400 requests per run, 16 workers, 25 warm-up requests before each run, and seed 4340. Median full response time was 142.7 ms with one node vs 140.9 ms with two; median-of-trial p95 was 188.4 vs 195.3 ms. The median improvement is small and the tail/throughput did not improve, so do not claim a general speedup. Both nodes shared one Docker host. |
-| 7. Query-plan evidence | 0.75 min | B | Show the saved `EXPLAIN` excerpt. The lookup used `catalog_flights_by_origin_date` and an index scan, returning eight rows; execution was about 0.10 ms for this route. This confirms the index is used, not that two nodes make the whole API faster. |
-| 8. Recovery results | 1.5 min | B | Show `recovery-time.svg`, `recovery-loss.svg`, and `booking-latency.svg`. Two synchronous and two asynchronous trials each ran 60 seconds of booking traffic with eight workers. Recovery, measured from primary stop to API health on the promoted standby, ranged from 22.8 to 23.6 seconds. No previously confirmed booking IDs were missing in any trial. Async replication can still lose an unreplicated commit; zero loss in two trials is an observation, not a guarantee. |
-| 9. Takeaway and limitation | 0.5 min | A+B | The design keeps booking correctness centralized and partitions read-mostly catalog data. On this single host, two nodes gave only a small median-latency difference and no tail-latency advantage. Failover promotion is manual; the trials are small and do not establish production-scale behavior. |
+| 2. System architecture | 1 min | A | Show `architecture.svg`. The active topology currently has three catalog nodes: 2027 is on `catalog-1`, while 2028 is read-replicated on `catalog-2` and `catalog-3`. The booking standby is a separate full copy of booking data, not a catalog shard. |
+| 3. Catalog routing | 1 min | A | Define routing as the coordinator selecting catalog node(s) for a search. First-leg reads use the travel date’s year partition; connection reads query the relevant year owner(s), including year-boundary overlap. The API/coordinator is the logical “master,” not a database node accepting all data writes. |
+| 4. API sequence and seat correctness | 1.5 min | A | Show `api-sequence.svg`. Search reads catalog rows, then checks seat availability. Holds, bookings, and cancellations use the booking primary; sorted row locks plus one transaction protect all itinerary legs. The synchronous standby acknowledges WAL flush before commit acknowledgement. It does not share live row locks. |
+| 5. Project 2 vs Project 3 load | 1.5 min | B | Show `grader-ab.svg` and `grader-load-p95.svg`. With seed 4340, both versions scored 1.0 on tests 3–5. Test 2 scored 0.75 for Project 2 and 0.5 for Project 3. Project 2 passed through 30/s; Project 3 passed through 20/s. At 20/s, p95 server latency was 111.7 ms vs 134.6 ms. At 30/s, Project 3 correctness fell to 62.9% and it failed. Do not claim either version passed 40/s. |
+| 6. One vs two catalog nodes | 1.5 min | B | Show `catalog-latency.svg`, `catalog-trials.svg`, and `catalog-components.svg`. Five alternating paired trials used 400 requests per run, 16 workers, 25 warm-up requests before each run, and seed 4340. Median full response was 142.7 ms with one node and 140.9 ms with two; median trial p95 was 188.4 vs 195.3 ms, and throughput was 108.5 vs 105.1 requests/s. This is mixed evidence, not a general speedup; both nodes shared one Docker host. |
+| 7. Query-plan evidence | 0.75 min | B | Show `search-comparison-one-node.explain.json` or the two-node counterpart. The route used `catalog_flights_by_origin_date`, an index scan, 8 rows, and 0.110 ms execution in the one-node sample. It confirms index use for that query, not a whole-API speedup. The instructor email uses “query plan” to mean the test/load scenario too, so show the paired benchmark setup on Slide 6. |
+| 8. Recovery results | 1.5 min | B | Show recovery charts built only from `recovery-sync-3`, `recovery-sync-4`, `recovery-async-1`, and `recovery-async-2`. Each run used 60 seconds of load and 8 workers. Recovery was 22.844–23.640 s; zero previously confirmed IDs were missing in all four. The current reports measure booking API timing, not commit-only latency; state that limitation. Async can lose an unreplicated commit despite zero loss in these trials. |
+| 9. Takeaway and limitation | 0.5 min | A+B | The design centralizes booking correctness and partitions read-mostly catalog data. Two catalog nodes showed a small median-latency change but worse p95 and throughput on one shared host. Manual failover and small trial counts limit the resilience claim. |
 
 ## Evidence notes for both presenters
 
 - **Flight Control A/B:** Project 2 and Project 3 used seed 4340. Both scored
-  1.0 on tests 2–5. Test 2's p95 server latency by offered rate is plotted in
-  `grader-load-p95.svg`; it should not be summarized as merely the score chart.
+  1.0 on tests 3–5. Test 2 scored 0.75 (Project 2) and 0.5 (Project 3).
+  Highest passing rates were 30/s and 20/s, respectively. The p95 latency by
+  rate is in `grader-load-p95.svg`.
 - **Catalog comparison:** Each of five paired trials reused the same seeded
   query mix and alternated topology order. There were 25 warm-up requests
   before each run and 2,000 measured requests per topology in total. The
@@ -29,19 +30,31 @@ Target a 9–10 minute talk; the live UI and failover demo are outside the
   node and 58.4 ms with two. Seat-availability timing was 18.0 vs 17.8 ms.
   These are subcomponents of API time; they are not additive independent
   experiments.
-- **Failover accounting:** The recovery load generator reports requests
-  interrupted by the failover window as errors. That count is separate from
-  the confirmed-booking-ID audit; explain that distinction if asked.
+- **Failover accounting:** The four selected recovery trials each report
+  roughly 1,500 requests interrupted during the planned outage. That count is
+  distinct from the confirmed-booking-ID audit, which found zero missing
+  confirmations. The booking-latency chart shows API Server-Timing, not
+  commit-only time. Commit latency remains a paper-measurement gap.
 - **Synchronous semantics:** The tested setting was
   `synchronous_commit=on`; the standby reported `sync_state=sync`. Say that
   commit acknowledgement waits for the synchronous standby's WAL flush, not
   that every change has already been replayed on the standby.
-- **Automatic scaling:** The scaler was started successfully and observed the
-  two-node topology, but idle CPU/RAM stayed well below its configured
-  80% CPU / 85% RAM scale-up thresholds, so it took no action. The fixed
-  one-vs-two-node benchmark is the controlled result. If the class expects an
-  autoscaling demonstration, perform a separate, controlled scale-up/down
-  trial; do not mix it into the fixed-topology comparison.
+- **Automatic scaling:** A separate synthetic CPU stress triggered a scale-up
+  from two to three catalog nodes. 2028 is now stored on both `catalog-2` and
+  `catalog-3`; routing round-robins reads between them. This proves the control
+  path, not that realistic traveler demand benefits from scaling. Keep the
+  stress test separate from the fixed one-vs-two benchmark.
+
+## Presenter reference: how this system works
+
+- **Three kinds of database node:** Catalog shards store different flight-year data; extra shards can hold read copies of a year. The booking primary owns authoritative holds and bookings. Its standby is a complete copy for recovery. The standby is not a catalog shard.
+- **Search:** The API receives origin, destination, and date. The catalog router reads first legs from the year-owning shard, queries connection candidates when needed, then the API checks current seat availability in the booking database. Search availability is only a snapshot; a later hold performs a fresh locked check.
+- **Hold and booking correctness:** For a hold, PostgreSQL locks every flight row in a stable sorted order, counts confirmed passengers and active unexpired holds, and inserts all itinerary legs in one transaction. Competing requests for those flights wait, then see committed reservations. Booking locks the hold and the same flight rows before writing booking records. The standby receives WAL; it does not receive or coordinate the primary’s live row locks.
+- **Why keep booking centralized:** If catalog shards independently accepted booking writes, requests on different nodes could both allocate the same last seat. One booking primary is the authority; catalog partitioning is for read/search distribution, not parallel seat writes.
+- **Storage and query evidence:** PostgreSQL indexes help locate catalog rows and reservation legs; indexes consume space and add write work. The saved plan shows an index scan and eight rows for one route. Its roughly 0.11 ms SQL execution is one sample and does not represent total API latency.
+- **What the measurements say:** The five paired catalog trials show a small median improvement with two nodes, but worse p95 and slightly lower throughput. All containers shared one host, and availability checks remain on the booking database. This test does not show a general scaling benefit.
+- **What the recovery results say:** Two sync and two async trials each found zero previously confirmed IDs missing, with recovery around 23 seconds. The load reports’ many errors are requests interrupted by the planned outage, not the booking-loss count. These runs do not measure commit-only latency, so that requirement still needs a separate measurement for the paper.
+- **Autoscaling demo:** CPU stress—not traveler workload—crossed the configured trigger and caused a two-to-three shard scale-up. The extra node stores a read copy of 2028 and distributes reads. This verifies the scaler path, not the performance benefit of scaling under realistic user demand.
 
 ## Suggested presenter split
 
@@ -58,12 +71,22 @@ Target a 9–10 minute talk; the live UI and failover demo are outside the
 4. Demonstrate failover only if the disposable demo environment is prepared;
    show the promoted standby and verify the booking still exists.
 
+## After the presentation
+
+- The main paper is delayed; write it yourselves after the presentation. It still
+  needs commit-only latency measurements, published sources, repository commit,
+  and UI screenshot/video evidence to meet the paper rubric.
+- Each person submits their own Statement of Work Effort `.txt` assignment.
+- Ask Enoch how content from the earlier paper should be divided between the
+  short and main papers.
+
 ## Before presenting
 
-- Confirm the current API health, two-node topology, and synchronous standby.
-- Regenerate charts from the recorded data. Pass only the four controlled
-  recovery reports to `make_presentation_figures.py`; exclude the earlier
-  `localhost` load trial from booking-latency figures.
+- Confirm current API health, the three-node catalog topology, and the
+  synchronous booking standby. Explain that the controlled one-vs-two
+  experiment is separate from this current autoscaled topology.
+- Regenerate charts with only the four matched recovery reports listed above;
+  exclude exploratory runs with different duration/load or pre-fix runs.
 - Replace `[TEAM / PRESENTER NAMES]` and the date on the title slide.
 - Rehearse the demo separately and have a screenshot/video backup for the
   paper requirement.

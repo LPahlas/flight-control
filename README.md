@@ -267,12 +267,23 @@ uv run python airline\scripts\make_presentation_figures.py
 uv run python airline\scripts\render_diagrams.py
 ```
 
-With no `--recovery` argument, the chart generator discovers every
-`results\recovery-*.json` report automatically. It needs at least two
-synchronous and two asynchronous reports, and every selected recovery report
-must include its booking-load summary. To build only from a chosen comparable
-set, pass those report paths after `--recovery`; use the same workers and load
-duration for trials being compared.
+With no `--recovery` argument, the chart generator selects reports with a
+60-second load and at least 500 completed bookings, then requires at least two
+synchronous and two asynchronous trials with matched load durations. For
+presentation charts, pass the four intended recovery reports explicitly so
+exploratory or older runs are not mixed in. Keep worker count, load duration,
+and failure procedure matched.
+
+For the current controlled runs, use:
+
+```powershell
+uv run python airline\scripts\make_presentation_figures.py --recovery `
+  results\recovery-recovery-sync-3-20261210T043320Z.json `
+  results\recovery-recovery-sync-4-20261210T043540Z.json `
+  results\recovery-recovery-async-1-20261210T043753Z.json `
+  results\recovery-recovery-async-2-20261210T044021Z.json
+uv run python airline\scripts\render_diagrams.py
+```
 
 The chart generator writes SVG charts to `results\figures`, including grader
 scores and load latency, catalog latency and per-trial results, search

@@ -128,8 +128,10 @@ def chart_svg(
             elements.append(
                 f'<rect x="{x:.1f}" y="{y:.1f}" width="{series_width * 0.82:.1f}" height="{bar_height:.1f}" fill="{color}"/>'
             )
+            value_label = f"{value:.0f}" if value == 0 else f"{value:.2f}"
+            label_y = y - 5 if value > 0 else top + plot_height - 6
             elements.append(
-                f'<text x="{x + series_width * 0.41:.1f}" y="{y - 5:.1f}" text-anchor="middle" font-family="Arial" font-size="10">{value:.2f}</text>'
+                f'<text x="{x + series_width * 0.41:.1f}" y="{label_y:.1f}" text-anchor="middle" font-family="Arial" font-size="10">{value_label}</text>'
             )
     legend_y = height - 34
     legend_width = 170
@@ -291,19 +293,45 @@ def main() -> int:
     if args.recovery:
         recovery_paths = [resolve(path) for path in args.recovery]
     else:
-        recovery_paths = sorted((ROOT / "results").glob("recovery-*.json"))
+        # Ignore exploratory runs with a different duration or too little
+        # completed booking traffic to compare meaningfully. The historical
+        # controlled cohort uses 60-second loads and at least 500 bookings.
+        recovery_paths = []
+        for path in sorted((ROOT / "results").glob("recovery-*.json")):
+            item = read_json(path)
+            load = item.get("booking_load") or {}
+            if (
+                int(load.get("duration_seconds", 0)) == 60
+                and int(load.get("bookings", 0)) >= 500
+            ):
+                recovery_paths.append(path)
     if not recovery_paths:
-        raise ValueError("no recovery reports found; pass --recovery report.json ...")
-    recovery_data = [read_json(path) for path in recovery_paths]
+        raise ValueError("no comparable recovery reports found; pass --recovery report.json ...")
+    recovery_pairs = [(path, read_json(path)) for path in recovery_paths]
+    recovery_pairs.sort(
+        key=lambda pair: (
+            0 if pair[1]["replication_mode_before_failover"] == "synchronous" else 1,
+            pair[1]["project"],
+        )
+    )
+    recovery_paths = [path for path, _ in recovery_pairs]
+    recovery_data = [item for _, item in recovery_pairs]
     recovery_modes = [
         item["replication_mode_before_failover"] for item in recovery_data
     ]
     if recovery_modes.count("synchronous") < 2 or recovery_modes.count("asynchronous") < 2:
         raise ValueError("include at least two synchronous and two asynchronous recovery reports")
-    labels = [
-        f"{item['project']} ({'sync' if item['replication_mode_before_failover'] == 'synchronous' else 'async'})"
-        for item in recovery_data
-    ]
+    durations = {int((item.get("booking_load") or {}).get("duration_seconds", 0)) for item in recovery_data}
+    if len(durations) != 1:
+        raise ValueError("recovery reports must use the same booking-load duration")
+    mode_indices = {"synchronous": 0, "asynchronous": 0}
+    labels = []
+    for item in recovery_data:
+        mode = item["replication_mode_before_failover"]
+        mode_indices[mode] += 1
+        labels.append(
+            f"{'sync' if mode == 'synchronous' else 'async'} {mode_indices[mode]}"
+        )
     recovery_seconds = [
         float(item["recovery_seconds"]) for item in recovery_data
     ]
@@ -348,7 +376,10 @@ def main() -> int:
     ]
     chart_svg(
         title="Booking response latency during failover trials",
-        subtitle="Application Server-Timing for booking requests; values in milliseconds",
+        subtitle=(
+            f"Booking API response timing during {next(iter(durations))}s load runs; "
+            "this is not commit-only latency"
+        ),
         categories=labels,
         series=booking_latency_series,
         y_label="Latency (ms)",

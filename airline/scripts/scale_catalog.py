@@ -9,7 +9,7 @@ import subprocess
 import sys
 import time
 from pathlib import Path
-from urllib.error import URLError
+from urllib.error import HTTPError, URLError
 from urllib.request import Request, urlopen
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
@@ -51,7 +51,16 @@ def command(*args: str) -> str:
     return result.stdout.strip()
 
 
-def request_json(url: str, *, payload: dict | None = None) -> dict:
+class CoordinatorUnavailable(RuntimeError):
+    """The airline API could not be reached after retrying transient failures."""
+
+
+def request_json(
+    url: str,
+    *,
+    payload: dict | None = None,
+    timeout_seconds: float | None = None,
+) -> dict:
     data = None if payload is None else json.dumps(payload).encode("utf-8")
     request = Request(
         url,
@@ -59,22 +68,36 @@ def request_json(url: str, *, payload: dict | None = None) -> dict:
         headers={"Content-Type": "application/json"},
         method="POST" if payload is not None else "GET",
     )
-    for attempt in range(3):
+    timeout = timeout_seconds or (180 if payload is not None else 10)
+    attempts = 2 if payload is not None else 5
+    last_error: Exception | None = None
+    for attempt in range(attempts):
         try:
-            with urlopen(request, timeout=5) as response:
+            with urlopen(request, timeout=timeout) as response:
                 result = json.loads(response.read())
             break
-        except RemoteDisconnected as exc:
-            if attempt == 2:
+        except HTTPError as exc:
+            if exc.code < 500:
                 raise RuntimeError(
-                    "airline coordinator closed the connection after 3 attempts; "
-                    "check that the airline service stayed running"
+                    f"airline coordinator returned HTTP {exc.code} for {url}"
                 ) from exc
-            time.sleep(0.25 * (attempt + 1))
-        except (URLError, TimeoutError, json.JSONDecodeError) as exc:
-            raise RuntimeError(f"airline coordinator request failed: {exc}") from exc
+            last_error = exc
+        except (RemoteDisconnected, ConnectionResetError, TimeoutError, URLError) as exc:
+            last_error = exc
+        except json.JSONDecodeError as exc:
+            raise RuntimeError(
+                f"airline coordinator returned invalid JSON for {url}"
+            ) from exc
+
+        if attempt < attempts - 1:
+            time.sleep(min(0.5 * (2**attempt), 4.0))
+    else:
+        raise CoordinatorUnavailable(
+            f"airline coordinator unavailable at {url} after {attempts} attempts: {last_error}"
+        ) from last_error
+
     if not isinstance(result, dict):
-        raise RuntimeError("airline coordinator returned a non-object response")
+        raise RuntimeError(f"airline coordinator returned a non-object response for {url}")
     return result
 
 
@@ -171,7 +194,12 @@ def main() -> int:
         )
 
     while True:
-        topology = request_json(f"{base_url}/admin/catalog/topology")
+        try:
+            topology = request_json(f"{base_url}/admin/catalog/topology")
+        except CoordinatorUnavailable as exc:
+            print(f"{exc}; keeping current topology and retrying.", file=sys.stderr)
+            time.sleep(interval)
+            continue
         active = topology["active_nodes"]
         counts = topology["flight_counts"]
         nodes = [
