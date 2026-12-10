@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="540" viewBox="0 0 960 540">
+<rect width="100%" height="100%" fill="white"/>
+<text x="480.0" y="32" text-anchor="middle" font-family="Arial" font-size="22" font-weight="bold">Flight Control Test 2: p95 latency by offered load</text>
+<text x="480.0" y="56" text-anchor="middle" font-family="Arial" font-size="13" fill="#444">Seed 4340; server-side p95 at each offered request rate</text>
+<line x1="85" y1="440.0" x2="925" y2="440.0" stroke="#d7dce2"/>
+<text x="75" y="444.0" text-anchor="end" font-family="Arial" font-size="12" fill="#333">0.00</text>
+<line x1="85" y1="369.0" x2="925" y2="369.0" stroke="#d7dce2"/>
+<text x="75" y="373.0" text-anchor="end" font-family="Arial" font-size="12" fill="#333">17.80</text>
+<line x1="85" y1="298.0" x2="925" y2="298.0" stroke="#d7dce2"/>
+<text x="75" y="302.0" text-anchor="end" font-family="Arial" font-size="12" fill="#333">35.60</text>
+<line x1="85" y1="227.0" x2="925" y2="227.0" stroke="#d7dce2"/>
+<text x="75" y="231.0" text-anchor="end" font-family="Arial" font-size="12" fill="#333">53.41</text>
+<line x1="85" y1="156.0" x2="925" y2="156.0" stroke="#d7dce2"/>
+<text x="75" y="160.0" text-anchor="end" font-family="Arial" font-size="12" fill="#333">71.21</text>
+<line x1="85" y1="85.0" x2="925" y2="85.0" stroke="#d7dce2"/>
+<text x="75" y="89.0" text-anchor="end" font-family="Arial" font-size="12" fill="#333">89.01</text>
+<line x1="85" y1="85" x2="85" y2="440" stroke="#333"/>
+<line x1="85" y1="440" x2="925" y2="440" stroke="#333"/>
+<text transform="translate(22 262.5) rotate(-90)" text-anchor="middle" font-family="Arial" font-size="13">p95 server latency (ms)</text>
+<text x="169.0" y="464" text-anchor="middle" font-family="Arial" font-size="13">5/s</text>
+<rect x="127.0" y="318.8" width="34.4" height="121.2" fill="#2864a5"/>
+<text x="144.2" y="313.8" text-anchor="middle" font-family="Arial" font-size="10">30.40</text>
+<rect x="169.0" y="235.4" width="34.4" height="204.6" fill="#e07a24"/>
+<text x="186.2" y="230.4" text-anchor="middle" font-family="Arial" font-size="10">51.30</text>
+<text x="337.0" y="464" text-anchor="middle" font-family="Arial" font-size="13">10/s</text>
+<rect x="295.0" y="324.7" width="34.4" height="115.3" fill="#2864a5"/>
+<text x="312.2" y="319.7" text-anchor="middle" font-family="Arial" font-size="10">28.90</text>
+<rect x="337.0" y="261.7" width="34.4" height="178.3" fill="#e07a24"/>
+<text x="354.2" y="256.7" text-anchor="middle" font-family="Arial" font-size="10">44.70</text>
+<text x="505.0" y="464" text-anchor="middle" font-family="Arial" font-size="13">20/s</text>
+<rect x="463.0" y="317.2" width="34.4" height="122.8" fill="#2864a5"/>
+<text x="480.2" y="312.2" text-anchor="middle" font-family="Arial" font-size="10">30.80</text>
+<rect x="505.0" y="233.4" width="34.4" height="206.6" fill="#e07a24"/>
+<text x="522.2" y="228.4" text-anchor="middle" font-family="Arial" font-size="10">51.80</text>
+<text x="673.0" y="464" text-anchor="middle" font-family="Arial" font-size="13">30/s</text>
+<rect x="631.0" y="296.4" width="34.4" height="143.6" fill="#2864a5"/>
+<text x="648.2" y="291.4" text-anchor="middle" font-family="Arial" font-size="10">36.00</text>
+<rect x="673.0" y="168.8" width="34.4" height="271.2" fill="#e07a24"/>
+<text x="690.2" y="163.8" text-anchor="middle" font-family="Arial" font-size="10">68.00</text>
+<text x="841.0" y="464" text-anchor="middle" font-family="Arial" font-size="13">40/s</text>
+<rect x="799.0" y="285.7" width="34.4" height="154.3" fill="#2864a5"/>
+<text x="816.2" y="280.7" text-anchor="middle" font-family="Arial" font-size="10">38.70</text>
+<rect x="841.0" y="131.3" width="34.4" height="308.7" fill="#e07a24"/>
+<text x="858.2" y="126.3" text-anchor="middle" font-family="Arial" font-size="10">77.40</text>
+<rect x="310.0" y="495" width="14" height="14" fill="#2864a5"/>
+<text x="330.0" y="506" font-family="Arial" font-size="12">Project 2</text>
+<rect x="480.0" y="495" width="14" height="14" fill="#e07a24"/>
+<text x="500.0" y="506" font-family="Arial" font-size="12">Project 3</text>
+</svg>

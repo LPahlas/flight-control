@@ -135,24 +135,24 @@
       "codes": {
         "201": 19
       },
-      "p95_rtt_ms": 30.3,
-      "p95_server_ms": 18.6
+      "p95_rtt_ms": 26.3,
+      "p95_server_ms": 19.4
     },
     "fill hold": {
       "n": 19,
       "codes": {
         "201": 19
       },
-      "p95_rtt_ms": 27.7,
-      "p95_server_ms": 14.8
+      "p95_rtt_ms": 23.1,
+      "p95_server_ms": 15.2
     },
     "rush book": {
       "n": 21,
       "codes": {
         "201": 21
       },
-      "p95_rtt_ms": 404.8,
-      "p95_server_ms": 28.3
+      "p95_rtt_ms": 519.9,
+      "p95_server_ms": 157.4
     },
     "rush hold": {
       "n": 400,
@@ -160,10 +160,10 @@
         "201": 21,
         "409": 379
       },
-      "p95_rtt_ms": 542.1,
-      "p95_server_ms": 21.5
+      "p95_rtt_ms": 695.0,
+      "p95_server_ms": 121.7
     }
   },
   "violations": {},
-  "duration_s": 8.4
+  "duration_s": 9.8
 }

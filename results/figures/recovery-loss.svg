@@ -17,21 +17,18 @@
 <line x1="85" y1="85" x2="85" y2="440" stroke="#333"/>
 <line x1="85" y1="440" x2="925" y2="440" stroke="#333"/>
 <text transform="translate(22 262.5) rotate(-90)" text-anchor="middle" font-family="Arial" font-size="13">Booking count</text>
-<text x="169.0" y="464" text-anchor="middle" font-family="Arial" font-size="13">recovery-async-1 (async)</text>
-<rect x="148.0" y="440.0" width="34.4" height="0.0" fill="#2864a5"/>
-<text x="165.2" y="435.0" text-anchor="middle" font-family="Arial" font-size="10">0.00</text>
-<text x="337.0" y="464" text-anchor="middle" font-family="Arial" font-size="13">recovery-async-2 (async)</text>
-<rect x="316.0" y="440.0" width="34.4" height="0.0" fill="#2864a5"/>
-<text x="333.2" y="435.0" text-anchor="middle" font-family="Arial" font-size="10">0.00</text>
-<text x="505.0" y="464" text-anchor="middle" font-family="Arial" font-size="13">recovery-sync-2 (sync)</text>
-<rect x="484.0" y="440.0" width="34.4" height="0.0" fill="#2864a5"/>
-<text x="501.2" y="435.0" text-anchor="middle" font-family="Arial" font-size="10">0.00</text>
-<text x="673.0" y="464" text-anchor="middle" font-family="Arial" font-size="13">recovery-sync-3 (sync)</text>
-<rect x="652.0" y="440.0" width="34.4" height="0.0" fill="#2864a5"/>
-<text x="669.2" y="435.0" text-anchor="middle" font-family="Arial" font-size="10">0.00</text>
-<text x="841.0" y="464" text-anchor="middle" font-family="Arial" font-size="13">recovery-sync-4 (sync)</text>
-<rect x="820.0" y="440.0" width="34.4" height="0.0" fill="#2864a5"/>
-<text x="837.2" y="435.0" text-anchor="middle" font-family="Arial" font-size="10">0.00</text>
+<text x="190.0" y="464" text-anchor="middle" font-family="Arial" font-size="13">recovery-sync-3 (sync)</text>
+<rect x="169.0" y="440.0" width="34.4" height="0.0" fill="#2864a5"/>
+<text x="186.2" y="435.0" text-anchor="middle" font-family="Arial" font-size="10">0.00</text>
+<text x="400.0" y="464" text-anchor="middle" font-family="Arial" font-size="13">recovery-sync-4 (sync)</text>
+<rect x="379.0" y="440.0" width="34.4" height="0.0" fill="#2864a5"/>
+<text x="396.2" y="435.0" text-anchor="middle" font-family="Arial" font-size="10">0.00</text>
+<text x="610.0" y="464" text-anchor="middle" font-family="Arial" font-size="13">recovery-async-1 (async)</text>
+<rect x="589.0" y="440.0" width="34.4" height="0.0" fill="#2864a5"/>
+<text x="606.2" y="435.0" text-anchor="middle" font-family="Arial" font-size="10">0.00</text>
+<text x="820.0" y="464" text-anchor="middle" font-family="Arial" font-size="13">recovery-async-2 (async)</text>
+<rect x="799.0" y="440.0" width="34.4" height="0.0" fill="#2864a5"/>
+<text x="816.2" y="435.0" text-anchor="middle" font-family="Arial" font-size="10">0.00</text>
 <rect x="395.0" y="495" width="14" height="14" fill="#2864a5"/>
 <text x="415.0" y="506" font-family="Arial" font-size="12">Lost bookings</text>
 </svg>

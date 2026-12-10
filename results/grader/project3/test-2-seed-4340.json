@@ -1,103 +1,85 @@
 {
-  "score": 0.75,
+  "score": 1.0,
   "gates_ok": true,
   "gates": [],
   "steps": [
     {
       "rate": 5,
-      "travelers": 171,
+      "travelers": 176,
       "correct": 1.0,
-      "p95_server_ms": 51.4,
+      "p95_server_ms": 51.3,
       "passed": true
     },
     {
       "rate": 10,
-      "travelers": 288,
+      "travelers": 297,
       "correct": 1.0,
-      "p95_server_ms": 57.8,
+      "p95_server_ms": 44.7,
       "passed": true
     },
     {
       "rate": 20,
-      "travelers": 586,
+      "travelers": 612,
       "correct": 1.0,
-      "p95_server_ms": 115.1,
+      "p95_server_ms": 51.8,
       "passed": true
     },
     {
       "rate": 30,
-      "travelers": 939,
+      "travelers": 927,
       "correct": 1.0,
-      "p95_server_ms": 93.9,
+      "p95_server_ms": 68.0,
       "passed": true
     },
     {
       "rate": 40,
-      "travelers": 1213,
-      "correct": 0.807,
-      "p95_server_ms": 347.6,
-      "passed": false
+      "travelers": 1163,
+      "correct": 1.0,
+      "p95_server_ms": 77.4,
+      "passed": true
     }
   ],
   "flight_mismatches": [],
-  "summary": "highest passing step 30/s",
-  "travelers": 3197,
-  "travelers_ok": 2963,
-  "failed_because": {
-    "search answered timeout": 156,
-    "hold got no answer (timeout)": 47,
-    "booking got no answer": 31
-  },
+  "summary": "highest passing step 40/s",
+  "travelers": 3175,
+  "travelers_ok": 3175,
+  "failed_because": {},
   "not_started": 0,
   "ops": {
     "book": {
-      "n": 972,
+      "n": 1065,
       "codes": {
-        "201": 833,
-        "402": 108,
-        "timeout": 31
+        "402": 107,
+        "201": 958
       },
-      "p95_rtt_ms": 1554.2,
-      "p95_server_ms": 75.6
+      "p95_rtt_ms": 75.0,
+      "p95_server_ms": 39.7
     },
     "cancel": {
-      "n": 67,
+      "n": 68,
       "codes": {
-        "200": 66,
-        "timeout": 1
+        "200": 68
       },
-      "p95_rtt_ms": 1524.8,
-      "p95_server_ms": 38.0
+      "p95_rtt_ms": 284.1,
+      "p95_server_ms": 23.1
     },
     "hold": {
-      "n": 1198,
+      "n": 1262,
       "codes": {
-        "201": 1147,
-        "409": 4,
-        "timeout": 47
+        "201": 1262
       },
-      "p95_rtt_ms": 1752.6,
-      "p95_server_ms": 67.1
-    },
-    "replay": {
-      "n": 31,
-      "codes": {
-        "201": 30,
-        "402": 1
-      },
-      "p95_rtt_ms": 21.8,
-      "p95_server_ms": 15.6
+      "p95_rtt_ms": 71.1,
+      "p95_server_ms": 35.7
     },
     "search": {
-      "n": 3197,
+      "n": 3175,
       "codes": {
-        "200": 3041,
-        "timeout": 156
+        "200": 3175
       },
-      "p95_rtt_ms": 1974.0,
-      "p95_server_ms": 45.9
+      "p95_rtt_ms": 98.5,
+      "p95_server_ms": 24.3
     }
   },
   "violations": {},
-  "duration_s": 174.5
+  "duration_s": 171.8
 }

@@ -59,6 +59,18 @@ def read_json(path: Path) -> dict:
     return data
 
 
+def load_test_two_steps(summary_path: Path, seed: int) -> list[dict]:
+    path = summary_path.parent / f"test-2-seed-{seed}.json"
+    data = read_json(path)
+    steps = data.get("steps")
+    if not isinstance(steps, list) or not steps:
+        raise ValueError(f"{path} must contain Flight Control test 2 load steps")
+    for step in steps:
+        if "rate" not in step or "p95_server_ms" not in step:
+            raise ValueError(f"{path} contains an incomplete load step")
+    return steps
+
+
 def chart_svg(
     *,
     title: str,
@@ -145,6 +157,12 @@ def main() -> int:
     p3_seed, p3_scores = grader_results(resolve(args.project3))
     if p2_seed != p3_seed:
         raise ValueError("Project 2 and Project 3 grader runs must use the same seed")
+    p2_load = load_test_two_steps(resolve(args.project2), p2_seed)
+    p3_load = load_test_two_steps(resolve(args.project3), p3_seed)
+    p2_rates = [int(step["rate"]) for step in p2_load]
+    p3_rates = [int(step["rate"]) for step in p3_load]
+    if p2_rates != p3_rates:
+        raise ValueError("Project 2 and Project 3 load steps must use the same rates")
     categories = [f"Test {number}" for number in (2, 3, 4, 5)]
     chart_svg(
         title="Project 2 vs Project 3 Flight Control scores",
@@ -157,6 +175,23 @@ def main() -> int:
         y_label="Score (0–1)",
         output=output_dir / "grader-ab.svg",
         maximum=1,
+    )
+    chart_svg(
+        title="Flight Control Test 2: p95 latency by offered load",
+        subtitle=(
+            f"Seed {p2_seed}; server-side p95 at each offered request rate"
+        ),
+        categories=[f"{rate}/s" for rate in p2_rates],
+        series=[
+            ("Project 2", [float(step["p95_server_ms"]) for step in p2_load]),
+            ("Project 3", [float(step["p95_server_ms"]) for step in p3_load]),
+        ],
+        y_label="p95 server latency (ms)",
+        output=output_dir / "grader-load-p95.svg",
+        maximum=max(
+            float(step["p95_server_ms"]) for step in [*p2_load, *p3_load]
+        )
+        * 1.15,
     )
 
     one_node = read_json(resolve(args.one_node))

@@ -1,5 +1,5 @@
 [catalog]
-mode = "two_nodes"
+mode = "automatic"
 pool_slots = 8
 minimum_nodes = 1
 automatic_minimum_nodes = 2

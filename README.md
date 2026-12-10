@@ -223,16 +223,22 @@ summaries, and at least two recovery reports per replication mode, create the
 SVG figures:
 
 ```powershell
-uv run python airline\scripts\make_presentation_figures.py
+uv run python airline\scripts\make_presentation_figures.py --recovery `
+  results\recovery-recovery-sync-3-20261210T043320Z.json `
+  results\recovery-recovery-sync-4-20261210T043540Z.json `
+  results\recovery-recovery-async-1-20261210T043753Z.json `
+  results\recovery-recovery-async-2-20261210T044021Z.json
 uv run python airline\scripts\render_diagrams.py
 ```
 
-The charts are written to `results\figures`: grader scores, catalog latency
-summaries, per-trial catalog p95 latency, catalog-versus-availability timing,
-recovery time, confirmed-booking loss, and booking response latency. The
-renderer also produces architecture and API-sequence SVGs. The chart script
-checks that Project 2 and Project 3 use the same seed and the catalog trials
-use the same workload settings.
+The charts are written to `results\figures`: Flight Control scores and Test 2
+load latency, catalog latency summaries and per-trial p95 latency,
+catalog-versus-availability timing, recovery time, confirmed-booking loss, and
+booking response latency. Use `--recovery` to select the recovery reports for
+the four controlled trials; do not include the earlier `localhost` load trial
+when plotting booking latency. The renderer also produces architecture and
+API-sequence SVGs. The chart script checks that Project 2 and Project 3 use
+the same seed and the catalog trials use the same workload settings.
 
 ## Stop the services
 
