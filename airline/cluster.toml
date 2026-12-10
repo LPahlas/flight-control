@@ -1,0 +1,22 @@
+[catalog]
+mode = "two_nodes"
+pool_slots = 8
+minimum_nodes = 1
+automatic_minimum_nodes = 2
+maximum_nodes = 8
+node_memory_mib = 256
+host_reserve_mib = 4096
+minimum_flights_per_node = 200
+years = [2027, 2028]
+
+[scaling]
+sample_interval_ms = 100
+scale_up_after_ms = 800
+scale_down_after_ms = 1500
+cutover_budget_per_node_ms = 200
+cooldown_ms = 5000
+scale_up_rule = "average_cpu >= 0.80 or maximum_ram >= 0.85"
+scale_down_rule = "candidate_cpu < 0.35 and candidate_ram < 0.35"
+
+[replication]
+mode = "synchronous"

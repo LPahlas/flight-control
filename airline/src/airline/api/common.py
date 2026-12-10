@@ -1,12 +1,16 @@
 from __future__ import annotations
 
 from datetime import datetime
+from typing import TYPE_CHECKING
 
 from fastapi import Request
 from fastapi.responses import JSONResponse
 from psycopg_pool import AsyncConnectionPool
 
 from flightcontrol import catalog
+
+if TYPE_CHECKING:
+    from ..catalog_router import CatalogRouter
 
 
 class ApiError(Exception):
@@ -26,6 +30,10 @@ def error_response(status_code: int, code: str, detail: str = "") -> JSONRespons
 
 def get_pool(request: Request) -> AsyncConnectionPool:
     return request.app.state.pool
+
+
+def get_catalog_router(request: Request) -> CatalogRouter:
+    return request.app.state.catalog_router
 
 
 def booking_payload(row: dict) -> dict:

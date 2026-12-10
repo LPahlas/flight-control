@@ -1,0 +1,22 @@
+{
+  "node_id": "catalog-2",
+  "generation": 5,
+  "active_nodes": [
+    "catalog-1",
+    "catalog-2"
+  ],
+  "plan": [
+    "Incremental Sort  (cost=3.10..19.39 rows=7 width=61) (actual time=0.057..0.058 rows=8 loops=1)",
+    "  Sort Key: departure, flight_id",
+    "  Presorted Key: departure",
+    "  Full-sort Groups: 1  Sort Method: quicksort  Average Memory: 25kB  Peak Memory: 25kB",
+    "  Buffers: shared hit=6",
+    "  ->  Index Scan using catalog_flights_by_origin_date on catalog_flights  (cost=0.42..19.08 rows=7 width=61) (actual time=0.032..0.037 rows=8 loops=1)",
+    "        Index Cond: ((generation = '5'::smallint) AND (origin = 'BOI'::text) AND (origin_local_date = '2027-05-04'::date))",
+    "        Buffers: shared hit=6",
+    "Planning Time: 0.109 ms",
+    "Execution Time: 0.098 ms"
+  ],
+  "itinerary_count": 4,
+  "catalog_search_ms": 5.2237999998396845
+}

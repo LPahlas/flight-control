@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import asyncio
 import logging
+import os
 import time
 from contextlib import asynccontextmanager
 from typing import AsyncGenerator
@@ -14,9 +15,14 @@ from psycopg_pool import AsyncConnectionPool, PoolTimeout
 
 import gradio as gr
 
+from flightcontrol import catalog
+
 from .api import admin, bookings, health, holds, search
 from .api.common import ApiError, error_response
-from .db import create_pool, fetch_one, initialize_database
+from .catalog_router import CatalogRouter
+from .cluster_config import load_settings, selected_node_count
+from .db import configure_replication, create_pool, fetch_one, initialize_database
+from .request_metrics import RequestMetrics
 from .ui import USER_CSS, build_ui
 
 log = logging.getLogger("airline")
@@ -63,10 +69,29 @@ async def lifespan(app: FastAPI) -> AsyncGenerator[None, None]:
     pool = create_pool()
     await pool.open(wait=True)
     cleanup_task: asyncio.Task | None = None
+    catalog_router: CatalogRouter | None = None
     try:
         await initialize_database(pool)
         await _wait_out_requested_restart(pool)
+        settings = load_settings()
+        replication_mode = (
+            os.environ.get("AIRLINE_REPLICATION_MODE") or settings.replication.mode
+        )
+        await configure_replication(
+            pool,
+            replication_mode,
+        )
+        flight_catalogs = [catalog.get(year) for year in settings.catalog.years]
+        hosts = os.environ.get("CATALOG_NODE_HOSTS", "").split(",")
+        catalog_router = CatalogRouter(
+            pool,
+            settings,
+            flight_catalogs,
+            hosts=[host.strip() for host in hosts if host.strip()] or None,
+        )
+        await catalog_router.open(selected_node_count(settings.catalog))
         app.state.pool = pool
+        app.state.catalog_router = catalog_router
         cleanup_task = asyncio.create_task(_expire_holds(pool))
         yield
     finally:
@@ -76,6 +101,8 @@ async def lifespan(app: FastAPI) -> AsyncGenerator[None, None]:
                 await cleanup_task
             except asyncio.CancelledError:
                 pass
+        if catalog_router is not None:
+            await catalog_router.close()
         await pool.close()
 
 
@@ -86,6 +113,7 @@ app = FastAPI(
     openapi_url=None,
     lifespan=lifespan,
 )
+app.state.request_metrics = RequestMetrics()
 
 
 @app.middleware("http")
@@ -93,7 +121,14 @@ async def server_timing(request: Request, call_next):
     started = time.perf_counter()
     response = await call_next(request)
     elapsed_ms = (time.perf_counter() - started) * 1000
-    response.headers["Server-Timing"] = f"app;dur={elapsed_ms:.1f}"
+    operation = request.url.path.strip("/").split("/", 1)[0] or "other"
+    if operation in {"holds", "bookings", "search"}:
+        request.app.state.request_metrics.record(operation, elapsed_ms)
+    existing_timing = response.headers.get("Server-Timing")
+    app_timing = f"app;dur={elapsed_ms:.1f}"
+    response.headers["Server-Timing"] = (
+        f"{existing_timing}, {app_timing}" if existing_timing else app_timing
+    )
     return response
 
 

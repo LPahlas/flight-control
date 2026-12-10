@@ -1,0 +1,42 @@
+{
+  "project": "recovery-sync-3",
+  "api_url": "http://127.0.0.1:8081",
+  "replication_mode_before_failover": "synchronous",
+  "replication_standbys_before_failover": [
+    {
+      "application_name": "booking_standby",
+      "state": "streaming",
+      "sync_state": "sync"
+    }
+  ],
+  "replication_mode_after_failover": "asynchronous",
+  "failover_started_at": "2026-12-10T04:33:20.129484+00:00",
+  "api_healthy_at": "2026-12-10T04:33:43.144044+00:00",
+  "recovery_seconds": 23.016,
+  "confirmed_before": 593,
+  "confirmed_after": 607,
+  "lost_confirmed_booking_ids": [],
+  "lost_confirmed_bookings": 0,
+  "booking_load": {
+    "searches": 2094,
+    "holds": 1253,
+    "bookings": 1249,
+    "rejections": 9,
+    "errors": 1504,
+    "duration_seconds": 60,
+    "booking_server_timing_ms": {
+      "count": 1249,
+      "average": 58.757,
+      "median": 56.4,
+      "p95": 76.16,
+      "iqr": 11.5
+    },
+    "booking_round_trip_ms": {
+      "count": 1253,
+      "average": 70.733,
+      "median": 67.036,
+      "p95": 90.709,
+      "iqr": 14.075
+    }
+  }
+}

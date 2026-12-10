@@ -6,6 +6,7 @@ COPY pyproject.toml uv.lock README.md ./
 RUN uv sync --frozen --no-dev --no-install-project
 COPY src ./src
 COPY airline/src ./airline/src
+COPY airline/cluster.toml ./airline/cluster.toml
 COPY CONTRACT.md ./
 RUN uv sync --frozen --no-dev
 ENV PATH="/app/.venv/bin:$PATH" \

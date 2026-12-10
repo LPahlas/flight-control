@@ -1,4 +1,25 @@
-# The reference airline is the default service. The grader dashboard is optional.
+x-catalog-node: &catalog-node
+  image: postgres:17-alpine
+  environment: &catalog-environment
+    POSTGRES_DB: airline_catalog
+    POSTGRES_USER: ${AIRLINE_CATALOG_DB_USER:-airline}
+    POSTGRES_PASSWORD: ${AIRLINE_CATALOG_DB_PASSWORD:-airline_dev_password}
+  command:
+    - postgres
+    - -c
+    - max_connections=24
+    - -c
+    - shared_buffers=32MB
+    - -c
+    - synchronous_commit=on
+  healthcheck:
+    test: ["CMD-SHELL", "pg_isready -U airline -d airline_catalog"]
+    interval: 3s
+    timeout: 3s
+    retries: 20
+  mem_limit: 256m
+  restart: unless-stopped
+
 services:
   db:
     image: postgres:17-alpine
@@ -6,6 +27,7 @@ services:
       POSTGRES_DB: airline
       POSTGRES_USER: airline
       POSTGRES_PASSWORD: ${AIRLINE_DB_PASSWORD:-airline_dev_password}
+      POSTGRES_REPLICATION_PASSWORD: ${AIRLINE_REPLICATION_PASSWORD:-airline_replication_dev_password}
     command:
       - postgres
       - -c
@@ -16,8 +38,17 @@ services:
       - synchronous_commit=on
       - -c
       - timezone=UTC
+      - -c
+      - wal_level=replica
+      - -c
+      - max_wal_senders=10
+      - -c
+      - max_replication_slots=10
+      - -c
+      - hba_file=/etc/postgresql/pg_hba.conf
     volumes:
       - airlinedata:/var/lib/postgresql/data
+      - ./airline/docker/pg_hba.conf:/etc/postgresql/pg_hba.conf:ro
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U airline -d airline"]
       interval: 3s
@@ -25,20 +56,78 @@ services:
       retries: 20
     restart: unless-stopped
 
+  replication-bootstrap:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_DB: airline
+      POSTGRES_USER: airline
+      POSTGRES_PASSWORD: ${AIRLINE_DB_PASSWORD:-airline_dev_password}
+      POSTGRES_REPLICATION_PASSWORD: ${AIRLINE_REPLICATION_PASSWORD:-airline_replication_dev_password}
+    depends_on:
+      db:
+        condition: service_healthy
+    entrypoint: ["/bin/sh", "-ec"]
+    command:
+      - |
+        until pg_isready -h db -U "$$POSTGRES_USER" -d "$$POSTGRES_DB"; do sleep 1; done
+        PGPASSWORD="$$POSTGRES_PASSWORD" psql -h db -U "$$POSTGRES_USER" -d "$$POSTGRES_DB" \
+          -v ON_ERROR_STOP=1 -v replication_password="$$POSTGRES_REPLICATION_PASSWORD" \
+          -f /scripts/bootstrap-replication.sql
+    volumes:
+      - ./airline/docker:/scripts:ro
+    restart: "no"
+
+  db-standby:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_DB: airline
+      POSTGRES_USER: airline
+      POSTGRES_PASSWORD: ${AIRLINE_DB_PASSWORD:-airline_dev_password}
+      POSTGRES_REPLICATION_PASSWORD: ${AIRLINE_REPLICATION_PASSWORD:-airline_replication_dev_password}
+      PGDATA: /var/lib/postgresql/data
+    depends_on:
+      db:
+        condition: service_healthy
+      replication-bootstrap:
+        condition: service_completed_successfully
+    entrypoint: ["/bin/sh", "/scripts/standby-entrypoint.sh"]
+    command: ["postgres", "-c", "hot_standby=on", "-c", "max_connections=100"]
+    volumes:
+      - bookingstandbydata:/var/lib/postgresql/data
+      - ./airline/docker:/scripts:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U airline -d airline"]
+      interval: 3s
+      timeout: 3s
+      retries: 30
+      start_period: 10s
+    restart: unless-stopped
+
   airline:
     build: .
     command: ["uvicorn", "airline.app:app", "--host", "0.0.0.0", "--port", "8080"]
     environment:
-      AIRLINE_DB_HOST: db
+      AIRLINE_DB_HOST: ${AIRLINE_DB_HOST:-db}
       AIRLINE_DB_PORT: 5432
       AIRLINE_DB_NAME: airline
       AIRLINE_DB_USER: airline
       AIRLINE_DB_PASSWORD: ${AIRLINE_DB_PASSWORD:-airline_dev_password}
       AIRLINE_DB_POOL_MIN: ${AIRLINE_DB_POOL_MIN:-4}
       AIRLINE_DB_POOL_MAX: ${AIRLINE_DB_POOL_MAX:-32}
+      AIRLINE_REPLICATION_MODE: ${AIRLINE_REPLICATION_MODE:-}
       AIRLINE_API_BASE_URL: http://127.0.0.1:8080
+      AIRLINE_CATALOG_DB_USER: ${AIRLINE_CATALOG_DB_USER:-airline}
+      AIRLINE_CATALOG_DB_PASSWORD: ${AIRLINE_CATALOG_DB_PASSWORD:-airline_dev_password}
+      AIRLINE_CATALOG_DB_NAME: airline_catalog
+      CATALOG_NODE_HOSTS: catalog-1,catalog-2,catalog-3,catalog-4,catalog-5,catalog-6,catalog-7,catalog-8
     depends_on:
       db:
+        condition: service_healthy
+      db-standby:
+        condition: service_healthy
+      catalog-1:
+        condition: service_healthy
+      catalog-2:
         condition: service_healthy
     ports:
       - "127.0.0.1:${AIRLINE_PORT:-8080}:8080"
@@ -51,8 +140,46 @@ services:
       interval: 5s
       timeout: 3s
       retries: 12
-      start_period: 40s
+      start_period: 90s
     restart: unless-stopped
+
+  catalog-1:
+    <<: *catalog-node
+    volumes: [catalog1data:/var/lib/postgresql/data]
+
+  catalog-2:
+    <<: *catalog-node
+    volumes: [catalog2data:/var/lib/postgresql/data]
+
+  catalog-3:
+    <<: *catalog-node
+    profiles: ["catalog-extra"]
+    volumes: [catalog3data:/var/lib/postgresql/data]
+
+  catalog-4:
+    <<: *catalog-node
+    profiles: ["catalog-extra"]
+    volumes: [catalog4data:/var/lib/postgresql/data]
+
+  catalog-5:
+    <<: *catalog-node
+    profiles: ["catalog-extra"]
+    volumes: [catalog5data:/var/lib/postgresql/data]
+
+  catalog-6:
+    <<: *catalog-node
+    profiles: ["catalog-extra"]
+    volumes: [catalog6data:/var/lib/postgresql/data]
+
+  catalog-7:
+    <<: *catalog-node
+    profiles: ["catalog-extra"]
+    volumes: [catalog7data:/var/lib/postgresql/data]
+
+  catalog-8:
+    <<: *catalog-node
+    profiles: ["catalog-extra"]
+    volumes: [catalog8data:/var/lib/postgresql/data]
 
   web:
     profiles: ["dashboard"]
@@ -66,6 +193,7 @@ services:
     volumes: [fcdata:/data]
     ports: ["127.0.0.1:${FC_PORT:-8000}:8000"]
     restart: unless-stopped
+
   engine:
     profiles: ["dashboard"]
     build: .
@@ -77,6 +205,16 @@ services:
       FC_DEV: ${FC_DEV:-0}
     volumes: [fcdata:/data]
     restart: unless-stopped
+
 volumes:
   airlinedata:
+  bookingstandbydata:
+  catalog1data:
+  catalog2data:
+  catalog3data:
+  catalog4data:
+  catalog5data:
+  catalog6data:
+  catalog7data:
+  catalog8data:
   fcdata:

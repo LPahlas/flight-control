@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="540" viewBox="0 0 960 540">
+<rect width="100%" height="100%" fill="white"/>
+<text x="480.0" y="32" text-anchor="middle" font-family="Arial" font-size="22" font-weight="bold">Search component timing</text>
+<text x="480.0" y="56" text-anchor="middle" font-family="Arial" font-size="13" fill="#444">Median server timing per request; API total includes the catalog and seat lookup</text>
+<line x1="85" y1="440.0" x2="925" y2="440.0" stroke="#d7dce2"/>
+<text x="75" y="444.0" text-anchor="end" font-family="Arial" font-size="12" fill="#333">0.00</text>
+<line x1="85" y1="369.0" x2="925" y2="369.0" stroke="#d7dce2"/>
+<text x="75" y="373.0" text-anchor="end" font-family="Arial" font-size="12" fill="#333">29.50</text>
+<line x1="85" y1="298.0" x2="925" y2="298.0" stroke="#d7dce2"/>
+<text x="75" y="302.0" text-anchor="end" font-family="Arial" font-size="12" fill="#333">58.99</text>
+<line x1="85" y1="227.0" x2="925" y2="227.0" stroke="#d7dce2"/>
+<text x="75" y="231.0" text-anchor="end" font-family="Arial" font-size="12" fill="#333">88.49</text>
+<line x1="85" y1="156.0" x2="925" y2="156.0" stroke="#d7dce2"/>
+<text x="75" y="160.0" text-anchor="end" font-family="Arial" font-size="12" fill="#333">117.99</text>
+<line x1="85" y1="85.0" x2="925" y2="85.0" stroke="#d7dce2"/>
+<text x="75" y="89.0" text-anchor="end" font-family="Arial" font-size="12" fill="#333">147.49</text>
+<line x1="85" y1="85" x2="85" y2="440" stroke="#333"/>
+<line x1="85" y1="440" x2="925" y2="440" stroke="#333"/>
+<text transform="translate(22 262.5) rotate(-90)" text-anchor="middle" font-family="Arial" font-size="13">Latency (ms)</text>
+<text x="295.0" y="464" text-anchor="middle" font-family="Arial" font-size="13">One catalog node</text>
+<rect x="232.0" y="135.8" width="34.4" height="304.2" fill="#2864a5"/>
+<text x="249.2" y="130.8" text-anchor="middle" font-family="Arial" font-size="10">126.40</text>
+<rect x="274.0" y="287.3" width="34.4" height="152.7" fill="#e07a24"/>
+<text x="291.2" y="282.3" text-anchor="middle" font-family="Arial" font-size="10">63.43</text>
+<rect x="316.0" y="395.8" width="34.4" height="44.2" fill="#32804a"/>
+<text x="333.2" y="390.8" text-anchor="middle" font-family="Arial" font-size="10">18.35</text>
+<text x="715.0" y="464" text-anchor="middle" font-family="Arial" font-size="13">Two catalog nodes</text>
+<rect x="652.0" y="131.3" width="34.4" height="308.7" fill="#2864a5"/>
+<text x="669.2" y="126.3" text-anchor="middle" font-family="Arial" font-size="10">128.25</text>
+<rect x="694.0" y="290.7" width="34.4" height="149.3" fill="#e07a24"/>
+<text x="711.2" y="285.7" text-anchor="middle" font-family="Arial" font-size="10">62.05</text>
+<rect x="736.0" y="394.1" width="34.4" height="45.9" fill="#32804a"/>
+<text x="753.2" y="389.1" text-anchor="middle" font-family="Arial" font-size="10">19.07</text>
+<rect x="225.0" y="495" width="14" height="14" fill="#2864a5"/>
+<text x="245.0" y="506" font-family="Arial" font-size="12">API total</text>
+<rect x="395.0" y="495" width="14" height="14" fill="#e07a24"/>
+<text x="415.0" y="506" font-family="Arial" font-size="12">Catalog</text>
+<rect x="565.0" y="495" width="14" height="14" fill="#32804a"/>
+<text x="585.0" y="506" font-family="Arial" font-size="12">Seat lookup</text>
+</svg>

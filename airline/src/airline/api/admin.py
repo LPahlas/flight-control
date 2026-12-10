@@ -2,16 +2,24 @@ from __future__ import annotations
 
 import asyncio
 import os
+from datetime import date
 
-from fastapi import APIRouter, Depends, Query
+from fastapi import APIRouter, Depends, Query, Request
 from fastapi.responses import JSONResponse
+from pydantic import BaseModel, Field
 from psycopg_pool import AsyncConnectionPool
 
+from ..catalog_router import CatalogRouter
+from ..cluster_config import load_settings
 from ..db import fetch_all, fetch_one
 from ..seats import availability
-from .common import ApiError, booking_payload, get_pool
+from .common import ApiError, booking_payload, get_catalog_router, get_pool
 
 router = APIRouter()
+
+
+class CatalogTopologyRequest(BaseModel):
+    active_nodes: list[str] = Field(min_length=1, max_length=8)
 
 
 @router.get("/admin/stats")
@@ -57,6 +65,88 @@ async def flight(
             raise ApiError(404, "not_found", "flight not found")
         counts = await availability(conn, [flight_id])
     return {"flight_id": flight_id, **counts[flight_id]}
+
+
+@router.get("/admin/catalog/topology")
+async def catalog_topology(
+    catalog_router: CatalogRouter = Depends(get_catalog_router),
+) -> dict:
+    snapshot = catalog_router.snapshot
+    return {
+        "generation": snapshot.generation,
+        "active_nodes": list(snapshot.active_nodes),
+        "partition_key": "year",
+        "year_nodes": snapshot.year_nodes,
+        "flight_counts": snapshot.flight_counts,
+    }
+
+
+@router.post("/admin/catalog/rebalance")
+async def rebalance_catalog(
+    request: CatalogTopologyRequest,
+    catalog_router: CatalogRouter = Depends(get_catalog_router),
+) -> dict:
+    settings = load_settings()
+    minimum_nodes = (
+        settings.catalog.automatic_minimum_nodes
+        if settings.catalog.mode == "automatic"
+        else settings.catalog.minimum_nodes
+    )
+    if not minimum_nodes <= len(request.active_nodes) <= settings.catalog.maximum_nodes:
+        raise ApiError(
+            422,
+            "invalid_node_count",
+            f"active catalog node count must be between {minimum_nodes} and "
+            f"{settings.catalog.maximum_nodes}",
+        )
+    try:
+        return await catalog_router.rebalance(request.active_nodes)
+    except ValueError as exc:
+        raise ApiError(422, "invalid_topology", str(exc)) from exc
+
+
+@router.get("/admin/catalog/explain")
+async def catalog_explain(
+    origin: str = Query(..., min_length=3, max_length=3),
+    destination: str = Query(..., min_length=3, max_length=3),
+    date: date = Query(...),
+    catalog_router: CatalogRouter = Depends(get_catalog_router),
+) -> dict:
+    try:
+        return await catalog_router.explain_search(origin, destination, date)
+    except ValueError as exc:
+        raise ApiError(422, "invalid_search", str(exc)) from exc
+
+
+@router.get("/admin/cluster/metrics")
+async def cluster_metrics(request: Request) -> dict:
+    return request.app.state.request_metrics.snapshot()
+
+
+@router.get("/admin/cluster/replication")
+async def replication_status(pool: AsyncConnectionPool = Depends(get_pool)) -> dict:
+    async with pool.connection() as conn:
+        settings = await fetch_one(
+            conn,
+            """
+            SELECT current_setting('synchronous_standby_names') AS standby_names,
+                   current_setting('synchronous_commit') AS synchronous_commit
+            """,
+        )
+        standbys = await fetch_all(
+            conn,
+            """
+            SELECT application_name, state, sync_state
+            FROM pg_stat_replication
+            ORDER BY application_name
+            """,
+        )
+    return {
+        "standby_names": settings["standby_names"],
+        "synchronous_commit": settings["synchronous_commit"],
+        "mode": "asynchronous" if not settings["standby_names"] else "synchronous",
+        "standbys": standbys,
+    }
 
 
 @router.get("/admin/bookings")

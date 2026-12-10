@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="540" viewBox="0 0 960 540">
+<rect width="100%" height="100%" fill="white"/>
+<text x="480.0" y="32" text-anchor="middle" font-family="Arial" font-size="22" font-weight="bold">Booking response latency during failover trials</text>
+<text x="480.0" y="56" text-anchor="middle" font-family="Arial" font-size="13" fill="#444">Application Server-Timing for booking requests; values in milliseconds</text>
+<line x1="85" y1="440.0" x2="925" y2="440.0" stroke="#d7dce2"/>
+<text x="75" y="444.0" text-anchor="end" font-family="Arial" font-size="12" fill="#333">0.00</text>
+<line x1="85" y1="369.0" x2="925" y2="369.0" stroke="#d7dce2"/>
+<text x="75" y="373.0" text-anchor="end" font-family="Arial" font-size="12" fill="#333">20.36</text>
+<line x1="85" y1="298.0" x2="925" y2="298.0" stroke="#d7dce2"/>
+<text x="75" y="302.0" text-anchor="end" font-family="Arial" font-size="12" fill="#333">40.72</text>
+<line x1="85" y1="227.0" x2="925" y2="227.0" stroke="#d7dce2"/>
+<text x="75" y="231.0" text-anchor="end" font-family="Arial" font-size="12" fill="#333">61.09</text>
+<line x1="85" y1="156.0" x2="925" y2="156.0" stroke="#d7dce2"/>
+<text x="75" y="160.0" text-anchor="end" font-family="Arial" font-size="12" fill="#333">81.45</text>
+<line x1="85" y1="85.0" x2="925" y2="85.0" stroke="#d7dce2"/>
+<text x="75" y="89.0" text-anchor="end" font-family="Arial" font-size="12" fill="#333">101.81</text>
+<line x1="85" y1="85" x2="85" y2="440" stroke="#333"/>
+<line x1="85" y1="440" x2="925" y2="440" stroke="#333"/>
+<text transform="translate(22 262.5) rotate(-90)" text-anchor="middle" font-family="Arial" font-size="13">Latency (ms)</text>
+<text x="169.0" y="464" text-anchor="middle" font-family="Arial" font-size="13">recovery-async-1 (async)</text>
+<rect x="127.0" y="236.7" width="34.4" height="203.3" fill="#2864a5"/>
+<text x="144.2" y="231.7" text-anchor="middle" font-family="Arial" font-size="10">58.30</text>
+<rect x="169.0" y="173.3" width="34.4" height="266.7" fill="#e07a24"/>
+<text x="186.2" y="168.3" text-anchor="middle" font-family="Arial" font-size="10">76.50</text>
+<text x="337.0" y="464" text-anchor="middle" font-family="Arial" font-size="13">recovery-async-2 (async)</text>
+<rect x="295.0" y="233.6" width="34.4" height="206.4" fill="#2864a5"/>
+<text x="312.2" y="228.6" text-anchor="middle" font-family="Arial" font-size="10">59.20</text>
+<rect x="337.0" y="131.3" width="34.4" height="308.7" fill="#e07a24"/>
+<text x="354.2" y="126.3" text-anchor="middle" font-family="Arial" font-size="10">88.53</text>
+<text x="505.0" y="464" text-anchor="middle" font-family="Arial" font-size="13">recovery-sync-2 (sync)</text>
+<rect x="463.0" y="388.4" width="34.4" height="51.6" fill="#2864a5"/>
+<text x="480.2" y="383.4" text-anchor="middle" font-family="Arial" font-size="10">14.80</text>
+<rect x="505.0" y="288.7" width="34.4" height="151.3" fill="#e07a24"/>
+<text x="522.2" y="283.7" text-anchor="middle" font-family="Arial" font-size="10">43.40</text>
+<text x="673.0" y="464" text-anchor="middle" font-family="Arial" font-size="13">recovery-sync-3 (sync)</text>
+<rect x="631.0" y="243.3" width="34.4" height="196.7" fill="#2864a5"/>
+<text x="648.2" y="238.3" text-anchor="middle" font-family="Arial" font-size="10">56.40</text>
+<rect x="673.0" y="174.4" width="34.4" height="265.6" fill="#e07a24"/>
+<text x="690.2" y="169.4" text-anchor="middle" font-family="Arial" font-size="10">76.16</text>
+<text x="841.0" y="464" text-anchor="middle" font-family="Arial" font-size="13">recovery-sync-4 (sync)</text>
+<rect x="799.0" y="233.9" width="34.4" height="206.1" fill="#2864a5"/>
+<text x="816.2" y="228.9" text-anchor="middle" font-family="Arial" font-size="10">59.10</text>
+<rect x="841.0" y="151.7" width="34.4" height="288.3" fill="#e07a24"/>
+<text x="858.2" y="146.7" text-anchor="middle" font-family="Arial" font-size="10">82.69</text>
+<rect x="310.0" y="495" width="14" height="14" fill="#2864a5"/>
+<text x="330.0" y="506" font-family="Arial" font-size="12">Median</text>
+<rect x="480.0" y="495" width="14" height="14" fill="#e07a24"/>
+<text x="500.0" y="506" font-family="Arial" font-size="12">p95</text>
+</svg>

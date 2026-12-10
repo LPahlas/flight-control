@@ -1,16 +1,20 @@
 from __future__ import annotations
 
+import asyncio
 import os
 from datetime import timezone
 from pathlib import Path
 
 from psycopg import AsyncConnection
 from psycopg.conninfo import make_conninfo
+from psycopg import sql
 from psycopg.rows import dict_row
 from psycopg.types.json import Jsonb
 from psycopg_pool import AsyncConnectionPool
 
 from flightcontrol import catalog
+
+from .cluster_config import load_settings
 
 DATABASE_URL = os.environ.get("DATABASE_URL")
 POOL_MIN_SIZE = int(os.environ.get("AIRLINE_DB_POOL_MIN", "4"))
@@ -23,6 +27,7 @@ _CONNECTION_OPTIONS = (
     "-c synchronous_commit=on"
 )
 SCHEMA_PATH = Path(__file__).with_name("schema.sql")
+_SYNCHRONOUS_STANDBY_NAMES = "FIRST 1 (booking_standby)"
 
 
 def create_pool() -> AsyncConnectionPool:
@@ -54,45 +59,105 @@ async def initialize_database(pool: AsyncConnectionPool) -> None:
     await seed_catalog(pool)
 
 
+async def configure_replication(
+    pool: AsyncConnectionPool,
+    mode: str,
+) -> None:
+    if mode not in {"synchronous", "asynchronous"}:
+        raise ValueError(f"unsupported replication mode: {mode}")
+    if mode == "synchronous":
+        standby_names = _SYNCHRONOUS_STANDBY_NAMES
+    else:
+        standby_names = ""
+    async with pool.connection() as conn:
+        await conn.set_autocommit(True)
+        try:
+            await conn.execute(
+                sql.SQL("ALTER SYSTEM SET synchronous_standby_names = {}").format(
+                    sql.Literal(standby_names)
+                )
+            )
+            row = await fetch_one(conn, "SELECT pg_reload_conf() AS reloaded")
+            if not row or not row["reloaded"]:
+                raise RuntimeError("PostgreSQL did not reload replication settings")
+            deadline = asyncio.get_running_loop().time() + 5
+            while True:
+                row = await fetch_one(
+                    conn,
+                    "SELECT setting FROM pg_settings "
+                    "WHERE name = 'synchronous_standby_names'",
+                )
+                if row and row["setting"] == standby_names:
+                    break
+                if asyncio.get_running_loop().time() >= deadline:
+                    current = row["setting"] if row else "<missing>"
+                    raise RuntimeError(
+                        "PostgreSQL synchronous_standby_names did not apply "
+                        f"configured value {standby_names!r} (current: {current!r})"
+                    )
+                await asyncio.sleep(0.1)
+        finally:
+            await conn.set_autocommit(False)
+
+
 async def seed_catalog(pool: AsyncConnectionPool) -> None:
     """Seed once under a transaction-scoped lock; a failed COPY rolls back fully."""
-    cat = catalog.get()
+    years = load_settings().catalog.years
+    catalogs = [catalog.get(year) for year in years]
+    expected_count = sum(len(cat.flights) for cat in catalogs)
     async with pool.connection() as conn:
         async with conn.transaction():
             await conn.execute("SELECT pg_advisory_xact_lock(4340)")
-            cur = await conn.execute("SELECT COUNT(*) AS count FROM flights")
-            count = (await cur.fetchone())["count"]
-            if count == len(cat.flights):
-                return
-            if count:
-                raise RuntimeError(
-                    f"flight catalog has {count} rows; expected {len(cat.flights)}"
-                )
             await conn.execute("SET LOCAL statement_timeout = 0")
+            await conn.execute(
+                """
+                CREATE TEMPORARY TABLE flight_catalog_seed
+                (LIKE flights INCLUDING DEFAULTS)
+                ON COMMIT DROP
+                """
+            )
             async with conn.cursor() as cur:
                 async with cur.copy(
                     """
-                    COPY flights (
+                    COPY flight_catalog_seed (
                         flight_id, flight_number, origin, destination, departure, arrival,
                         origin_local_date, capacity, base_fare_cents, distance_mi
                     ) FROM STDIN
                     """
                 ) as copy:
-                    for flight in cat.flights:
-                        await copy.write_row(
-                            (
-                                flight.flight_id,
-                                flight.flight_number,
-                                flight.origin,
-                                flight.destination,
-                                flight.departure.astimezone(timezone.utc),
-                                flight.arrival.astimezone(timezone.utc),
-                                flight.origin_local_date,
-                                flight.capacity,
-                                flight.base_fare_cents,
-                                flight.distance_mi,
+                    for flight_catalog in catalogs:
+                        for flight in flight_catalog.flights:
+                            await copy.write_row(
+                                (
+                                    flight.flight_id,
+                                    flight.flight_number,
+                                    flight.origin,
+                                    flight.destination,
+                                    flight.departure.astimezone(timezone.utc),
+                                    flight.arrival.astimezone(timezone.utc),
+                                    flight.origin_local_date,
+                                    flight.capacity,
+                                    flight.base_fare_cents,
+                                    flight.distance_mi,
+                                )
                             )
-                        )
+            await conn.execute(
+                """
+                INSERT INTO flights (
+                    flight_id, flight_number, origin, destination, departure, arrival,
+                    origin_local_date, capacity, base_fare_cents, distance_mi
+                )
+                SELECT flight_id, flight_number, origin, destination, departure, arrival,
+                       origin_local_date, capacity, base_fare_cents, distance_mi
+                FROM flight_catalog_seed
+                ON CONFLICT (flight_id) DO NOTHING
+                """
+            )
+            row = await fetch_one(conn, "SELECT COUNT(*) AS count FROM flights")
+            if int(row["count"]) != expected_count:
+                raise RuntimeError(
+                    f"flight inventory has {row['count']} rows; expected {expected_count}"
+                )
 
 
 async def fetch_all(conn: AsyncConnection, query: str, params: tuple = ()) -> list[dict]:

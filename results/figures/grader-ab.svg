@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="540" viewBox="0 0 960 540">
+<rect width="100%" height="100%" fill="white"/>
+<text x="480.0" y="32" text-anchor="middle" font-family="Arial" font-size="22" font-weight="bold">Project 2 vs Project 3 Flight Control scores</text>
+<text x="480.0" y="56" text-anchor="middle" font-family="Arial" font-size="13" fill="#444">Same seed and grader tests; compare only equivalent runs</text>
+<line x1="85" y1="440.0" x2="925" y2="440.0" stroke="#d7dce2"/>
+<text x="75" y="444.0" text-anchor="end" font-family="Arial" font-size="12" fill="#333">0.00</text>
+<line x1="85" y1="369.0" x2="925" y2="369.0" stroke="#d7dce2"/>
+<text x="75" y="373.0" text-anchor="end" font-family="Arial" font-size="12" fill="#333">0.20</text>
+<line x1="85" y1="298.0" x2="925" y2="298.0" stroke="#d7dce2"/>
+<text x="75" y="302.0" text-anchor="end" font-family="Arial" font-size="12" fill="#333">0.40</text>
+<line x1="85" y1="227.0" x2="925" y2="227.0" stroke="#d7dce2"/>
+<text x="75" y="231.0" text-anchor="end" font-family="Arial" font-size="12" fill="#333">0.60</text>
+<line x1="85" y1="156.0" x2="925" y2="156.0" stroke="#d7dce2"/>
+<text x="75" y="160.0" text-anchor="end" font-family="Arial" font-size="12" fill="#333">0.80</text>
+<line x1="85" y1="85.0" x2="925" y2="85.0" stroke="#d7dce2"/>
+<text x="75" y="89.0" text-anchor="end" font-family="Arial" font-size="12" fill="#333">1.00</text>
+<line x1="85" y1="85" x2="85" y2="440" stroke="#333"/>
+<line x1="85" y1="440" x2="925" y2="440" stroke="#333"/>
+<text transform="translate(22 262.5) rotate(-90)" text-anchor="middle" font-family="Arial" font-size="13">Score (0–1)</text>
+<text x="190.0" y="464" text-anchor="middle" font-family="Arial" font-size="13">Test 2</text>
+<rect x="148.0" y="85.0" width="34.4" height="355.0" fill="#2864a5"/>
+<text x="165.2" y="80.0" text-anchor="middle" font-family="Arial" font-size="10">1.00</text>
+<rect x="190.0" y="173.8" width="34.4" height="266.2" fill="#e07a24"/>
+<text x="207.2" y="168.8" text-anchor="middle" font-family="Arial" font-size="10">0.75</text>
+<text x="400.0" y="464" text-anchor="middle" font-family="Arial" font-size="13">Test 3</text>
+<rect x="358.0" y="85.0" width="34.4" height="355.0" fill="#2864a5"/>
+<text x="375.2" y="80.0" text-anchor="middle" font-family="Arial" font-size="10">1.00</text>
+<rect x="400.0" y="85.0" width="34.4" height="355.0" fill="#e07a24"/>
+<text x="417.2" y="80.0" text-anchor="middle" font-family="Arial" font-size="10">1.00</text>
+<text x="610.0" y="464" text-anchor="middle" font-family="Arial" font-size="13">Test 4</text>
+<rect x="568.0" y="85.0" width="34.4" height="355.0" fill="#2864a5"/>
+<text x="585.2" y="80.0" text-anchor="middle" font-family="Arial" font-size="10">1.00</text>
+<rect x="610.0" y="85.0" width="34.4" height="355.0" fill="#e07a24"/>
+<text x="627.2" y="80.0" text-anchor="middle" font-family="Arial" font-size="10">1.00</text>
+<text x="820.0" y="464" text-anchor="middle" font-family="Arial" font-size="13">Test 5</text>
+<rect x="778.0" y="85.0" width="34.4" height="355.0" fill="#2864a5"/>
+<text x="795.2" y="80.0" text-anchor="middle" font-family="Arial" font-size="10">1.00</text>
+<rect x="820.0" y="85.0" width="34.4" height="355.0" fill="#e07a24"/>
+<text x="837.2" y="80.0" text-anchor="middle" font-family="Arial" font-size="10">1.00</text>
+<rect x="310.0" y="495" width="14" height="14" fill="#2864a5"/>
+<text x="330.0" y="506" font-family="Arial" font-size="12">Project 2</text>
+<rect x="480.0" y="495" width="14" height="14" fill="#e07a24"/>
+<text x="500.0" y="506" font-family="Arial" font-size="12">Project 3</text>
+</svg>

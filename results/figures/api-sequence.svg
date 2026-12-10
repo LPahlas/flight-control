@@ -1,0 +1,68 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="1260" viewBox="0 0 1440 1260">
+<defs>
+<marker id="arrow-2864a5" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#2864a5"/></marker>
+<marker id="arrow-258074" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#258074"/></marker>
+<marker id="arrow-c87500" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#c87500"/></marker>
+<marker id="arrow-32804a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#32804a"/></marker>
+<marker id="arrow-7650a1" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#7650a1"/></marker>
+<marker id="arrow-626b75" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#626b75"/></marker>
+</defs>
+<rect width="100%" height="100%" fill="#ffffff"/>
+<text x="720" y="36" text-anchor="middle" font-family="Arial, sans-serif" font-size="24" font-weight="bold" fill="#18212b">API sequence: search, hold, and booking</text>
+<text x="720" y="62" text-anchor="middle" font-family="Arial, sans-serif" font-size="14" font-weight="normal" fill="#18212b">Read routing uses catalog shards; seat changes commit through the primary and synchronous standby</text>
+<rect x="2" y="88" width="176" height="54" rx="14" fill="#f7f8fa" stroke="#626b75" stroke-width="3"/>
+<text x="90" y="115" text-anchor="middle" font-family="Arial, sans-serif" font-size="17" font-weight="bold" fill="#18212b">Traveler</text>
+<line x1="90" y1="142" x2="90" y2="835" stroke="#aab2bb" stroke-width="2" stroke-dasharray="6 8"/>
+<rect x="252" y="88" width="176" height="54" rx="14" fill="#f7f8fa" stroke="#626b75" stroke-width="3"/>
+<text x="340" y="115" text-anchor="middle" font-family="Arial, sans-serif" font-size="17" font-weight="bold" fill="#18212b">API coordinator</text>
+<line x1="340" y1="142" x2="340" y2="835" stroke="#aab2bb" stroke-width="2" stroke-dasharray="6 8"/>
+<rect x="502" y="88" width="176" height="54" rx="14" fill="#f7f8fa" stroke="#626b75" stroke-width="3"/>
+<text x="590" y="115" text-anchor="middle" font-family="Arial, sans-serif" font-size="17" font-weight="bold" fill="#18212b">Catalog router</text>
+<line x1="590" y1="142" x2="590" y2="835" stroke="#aab2bb" stroke-width="2" stroke-dasharray="6 8"/>
+<rect x="752" y="88" width="176" height="54" rx="14" fill="#f7f8fa" stroke="#626b75" stroke-width="3"/>
+<text x="840" y="115" text-anchor="middle" font-family="Arial, sans-serif" font-size="17" font-weight="bold" fill="#18212b">Catalog shards</text>
+<line x1="840" y1="142" x2="840" y2="835" stroke="#aab2bb" stroke-width="2" stroke-dasharray="6 8"/>
+<rect x="1002" y="88" width="176" height="54" rx="14" fill="#f7f8fa" stroke="#626b75" stroke-width="3"/>
+<text x="1090" y="115" text-anchor="middle" font-family="Arial, sans-serif" font-size="17" font-weight="bold" fill="#18212b">Booking primary</text>
+<line x1="1090" y1="142" x2="1090" y2="835" stroke="#aab2bb" stroke-width="2" stroke-dasharray="6 8"/>
+<rect x="1252" y="88" width="176" height="54" rx="14" fill="#f7f8fa" stroke="#626b75" stroke-width="3"/>
+<text x="1340" y="115" text-anchor="middle" font-family="Arial, sans-serif" font-size="17" font-weight="bold" fill="#18212b">Sync standby</text>
+<line x1="1340" y1="142" x2="1340" y2="835" stroke="#aab2bb" stroke-width="2" stroke-dasharray="6 8"/>
+<line x1="90" y1="190" x2="340" y2="190" stroke="#2864a5" stroke-width="3" marker-end="url(#arrow-2864a5)"/>
+<text x="215" y="182" text-anchor="middle" font-family="Arial, sans-serif" font-size="12" fill="#2864a5" stroke="white" stroke-width="5" paint-order="stroke">Search route and date</text>
+<line x1="340" y1="245" x2="590" y2="245" stroke="#258074" stroke-width="3" marker-end="url(#arrow-258074)"/>
+<text x="465" y="237" text-anchor="middle" font-family="Arial, sans-serif" font-size="12" fill="#258074" stroke="white" stroke-width="5" paint-order="stroke">Route by flight year</text>
+<line x1="590" y1="300" x2="840" y2="300" stroke="#258074" stroke-width="3" marker-end="url(#arrow-258074)"/>
+<text x="715" y="292" text-anchor="middle" font-family="Arial, sans-serif" font-size="12" fill="#258074" stroke="white" stroke-width="5" paint-order="stroke">Read first legs and connection candidates</text>
+<line x1="840" y1="355" x2="590" y2="355" stroke="#258074" stroke-width="3" marker-end="url(#arrow-258074)"/>
+<text x="715" y="347" text-anchor="middle" font-family="Arial, sans-serif" font-size="12" fill="#258074" stroke="white" stroke-width="5" paint-order="stroke">Return matching schedule rows</text>
+<line x1="590" y1="410" x2="340" y2="410" stroke="#258074" stroke-width="3" marker-end="url(#arrow-258074)"/>
+<text x="465" y="402" text-anchor="middle" font-family="Arial, sans-serif" font-size="12" fill="#258074" stroke="white" stroke-width="5" paint-order="stroke">Assemble valid itineraries</text>
+<line x1="340" y1="465" x2="1090" y2="465" stroke="#c87500" stroke-width="3" marker-end="url(#arrow-c87500)"/>
+<text x="715" y="457" text-anchor="middle" font-family="Arial, sans-serif" font-size="12" fill="#c87500" stroke="white" stroke-width="5" paint-order="stroke">Read seat availability</text>
+<line x1="1090" y1="520" x2="340" y2="520" stroke="#c87500" stroke-width="3" marker-end="url(#arrow-c87500)"/>
+<text x="715" y="512" text-anchor="middle" font-family="Arial, sans-serif" font-size="12" fill="#c87500" stroke="white" stroke-width="5" paint-order="stroke">Return current seat counts</text>
+<line x1="340" y1="575" x2="90" y2="575" stroke="#2864a5" stroke-width="3" marker-end="url(#arrow-2864a5)"/>
+<text x="215" y="567" text-anchor="middle" font-family="Arial, sans-serif" font-size="12" fill="#2864a5" stroke="white" stroke-width="5" paint-order="stroke">Show itinerary choices</text>
+<line x1="90" y1="650" x2="340" y2="650" stroke="#2864a5" stroke-width="3" marker-end="url(#arrow-2864a5)"/>
+<text x="215" y="642" text-anchor="middle" font-family="Arial, sans-serif" font-size="12" fill="#2864a5" stroke="white" stroke-width="5" paint-order="stroke">Request a temporary hold</text>
+<line x1="340" y1="705" x2="1090" y2="705" stroke="#c87500" stroke-width="3" marker-end="url(#arrow-c87500)"/>
+<text x="715" y="697" text-anchor="middle" font-family="Arial, sans-serif" font-size="12" fill="#c87500" stroke="white" stroke-width="5" paint-order="stroke">Lock flight rows; check remaining seats</text>
+<line x1="1090" y1="760" x2="1340" y2="760" stroke="#32804a" stroke-width="3" marker-end="url(#arrow-32804a)"/>
+<text x="1215" y="752" text-anchor="middle" font-family="Arial, sans-serif" font-size="12" fill="#32804a" stroke="white" stroke-width="5" paint-order="stroke">Stream transaction log and wait</text>
+<line x1="1340" y1="815" x2="1090" y2="815" stroke="#32804a" stroke-width="3" marker-end="url(#arrow-32804a)"/>
+<text x="1215" y="807" text-anchor="middle" font-family="Arial, sans-serif" font-size="12" fill="#32804a" stroke="white" stroke-width="5" paint-order="stroke">Acknowledge durable write</text>
+<line x1="1090" y1="870" x2="340" y2="870" stroke="#c87500" stroke-width="3" marker-end="url(#arrow-c87500)"/>
+<text x="715" y="862" text-anchor="middle" font-family="Arial, sans-serif" font-size="12" fill="#c87500" stroke="white" stroke-width="5" paint-order="stroke">Commit hold and confirm</text>
+<line x1="90" y1="925" x2="340" y2="925" stroke="#2864a5" stroke-width="3" marker-end="url(#arrow-2864a5)"/>
+<text x="215" y="917" text-anchor="middle" font-family="Arial, sans-serif" font-size="12" fill="#2864a5" stroke="white" stroke-width="5" paint-order="stroke">Confirm payment and book</text>
+<line x1="340" y1="980" x2="1090" y2="980" stroke="#c87500" stroke-width="3" marker-end="url(#arrow-c87500)"/>
+<text x="715" y="972" text-anchor="middle" font-family="Arial, sans-serif" font-size="12" fill="#c87500" stroke="white" stroke-width="5" paint-order="stroke">Write all booking legs in one transaction</text>
+<line x1="1090" y1="1035" x2="1340" y2="1035" stroke="#32804a" stroke-width="3" marker-end="url(#arrow-32804a)"/>
+<text x="1215" y="1027" text-anchor="middle" font-family="Arial, sans-serif" font-size="12" fill="#32804a" stroke="white" stroke-width="5" paint-order="stroke">Replicate committed changes</text>
+<line x1="1340" y1="1090" x2="1090" y2="1090" stroke="#32804a" stroke-width="3" marker-end="url(#arrow-32804a)"/>
+<text x="1215" y="1082" text-anchor="middle" font-family="Arial, sans-serif" font-size="12" fill="#32804a" stroke="white" stroke-width="5" paint-order="stroke">Acknowledge synchronous commit</text>
+<line x1="1090" y1="1145" x2="90" y2="1145" stroke="#2864a5" stroke-width="3" marker-end="url(#arrow-2864a5)"/>
+<text x="590" y="1137" text-anchor="middle" font-family="Arial, sans-serif" font-size="12" fill="#2864a5" stroke="white" stroke-width="5" paint-order="stroke">Return booking confirmation</text>
+<text x="720" y="1210" text-anchor="middle" font-family="Arial, sans-serif" font-size="15" font-weight="normal" fill="#18212b">Cancellation follows the same primary transaction path; shard nodes never accept booking writes.</text>
+</svg>

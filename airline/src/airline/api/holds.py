@@ -31,8 +31,13 @@ async def make_hold(
 ) -> dict:
     legs = resolve_itinerary(request.itinerary_id)
     flight_ids = [flight.flight_id for flight in legs]
-    cat = catalog.get()
-    price_cents = sum(cat.by_id[flight_id].base_fare_cents for flight_id in flight_ids)
+    fares = {
+        flight_id: catalog.get(int(flight_id.rsplit("-", 1)[1][:4]))
+        .by_id[flight_id]
+        .base_fare_cents
+        for flight_id in flight_ids
+    }
+    price_cents = sum(fares.values())
     hold_id = f"h_{uuid.uuid4().hex}"
 
     async with pool.connection() as conn:

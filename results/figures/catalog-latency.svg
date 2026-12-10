@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="540" viewBox="0 0 960 540">
+<rect width="100%" height="100%" fill="white"/>
+<text x="480.0" y="32" text-anchor="middle" font-family="Arial" font-size="22" font-weight="bold">Catalog search latency</text>
+<text x="480.0" y="56" text-anchor="middle" font-family="Arial" font-size="13" fill="#444">Median of 5 alternating trials; 400 requests/run, 16 workers; values in milliseconds</text>
+<line x1="85" y1="440.0" x2="925" y2="440.0" stroke="#d7dce2"/>
+<text x="75" y="444.0" text-anchor="end" font-family="Arial" font-size="12" fill="#333">0.00</text>
+<line x1="85" y1="369.0" x2="925" y2="369.0" stroke="#d7dce2"/>
+<text x="75" y="373.0" text-anchor="end" font-family="Arial" font-size="12" fill="#333">53.19</text>
+<line x1="85" y1="298.0" x2="925" y2="298.0" stroke="#d7dce2"/>
+<text x="75" y="302.0" text-anchor="end" font-family="Arial" font-size="12" fill="#333">106.39</text>
+<line x1="85" y1="227.0" x2="925" y2="227.0" stroke="#d7dce2"/>
+<text x="75" y="231.0" text-anchor="end" font-family="Arial" font-size="12" fill="#333">159.58</text>
+<line x1="85" y1="156.0" x2="925" y2="156.0" stroke="#d7dce2"/>
+<text x="75" y="160.0" text-anchor="end" font-family="Arial" font-size="12" fill="#333">212.78</text>
+<line x1="85" y1="85.0" x2="925" y2="85.0" stroke="#d7dce2"/>
+<text x="75" y="89.0" text-anchor="end" font-family="Arial" font-size="12" fill="#333">265.97</text>
+<line x1="85" y1="85" x2="85" y2="440" stroke="#333"/>
+<line x1="85" y1="440" x2="925" y2="440" stroke="#333"/>
+<text transform="translate(22 262.5) rotate(-90)" text-anchor="middle" font-family="Arial" font-size="13">Latency (ms)</text>
+<text x="295.0" y="464" text-anchor="middle" font-family="Arial" font-size="13">One catalog node</text>
+<rect x="232.0" y="246.8" width="34.4" height="193.2" fill="#2864a5"/>
+<text x="249.2" y="241.8" text-anchor="middle" font-family="Arial" font-size="10">144.78</text>
+<rect x="274.0" y="207.0" width="34.4" height="233.0" fill="#e07a24"/>
+<text x="291.2" y="202.0" text-anchor="middle" font-family="Arial" font-size="10">174.56</text>
+<rect x="316.0" y="411.6" width="34.4" height="28.4" fill="#32804a"/>
+<text x="333.2" y="406.6" text-anchor="middle" font-family="Arial" font-size="10">21.25</text>
+<text x="715.0" y="464" text-anchor="middle" font-family="Arial" font-size="13">Two catalog nodes</text>
+<rect x="652.0" y="241.5" width="34.4" height="198.5" fill="#2864a5"/>
+<text x="669.2" y="236.5" text-anchor="middle" font-family="Arial" font-size="10">148.72</text>
+<rect x="694.0" y="131.3" width="34.4" height="308.7" fill="#e07a24"/>
+<text x="711.2" y="126.3" text-anchor="middle" font-family="Arial" font-size="10">231.28</text>
+<rect x="736.0" y="402.6" width="34.4" height="37.4" fill="#32804a"/>
+<text x="753.2" y="397.6" text-anchor="middle" font-family="Arial" font-size="10">28.01</text>
+<rect x="225.0" y="495" width="14" height="14" fill="#2864a5"/>
+<text x="245.0" y="506" font-family="Arial" font-size="12">Median</text>
+<rect x="395.0" y="495" width="14" height="14" fill="#e07a24"/>
+<text x="415.0" y="506" font-family="Arial" font-size="12">p95</text>
+<rect x="565.0" y="495" width="14" height="14" fill="#32804a"/>
+<text x="585.0" y="506" font-family="Arial" font-size="12">IQR</text>
+</svg>

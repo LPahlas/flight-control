@@ -1,0 +1,77 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1225" height="780" viewBox="0 0 1225 780">
+<defs>
+<marker id="arrow-2864a5" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#2864a5"/></marker>
+<marker id="arrow-258074" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#258074"/></marker>
+<marker id="arrow-c87500" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#c87500"/></marker>
+<marker id="arrow-32804a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#32804a"/></marker>
+<marker id="arrow-7650a1" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#7650a1"/></marker>
+<marker id="arrow-626b75" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#626b75"/></marker>
+</defs>
+<rect width="100%" height="100%" fill="#ffffff"/>
+<text x="612" y="36" text-anchor="middle" font-family="Arial, sans-serif" font-size="24" font-weight="bold" fill="#18212b">Flight Control airline: high-level architecture</text>
+<text x="612" y="62" text-anchor="middle" font-family="Arial, sans-serif" font-size="14" font-weight="normal" fill="#18212b">Search is partitioned; seat-changing transactions use one booking authority</text>
+<rect x="45" y="105" width="190" height="72" rx="14" fill="#e7f0ff" stroke="#2864a5" stroke-width="3"/>
+<text x="140" y="137" text-anchor="middle" font-family="Arial, sans-serif" font-size="17" font-weight="bold" fill="#18212b">Traveler</text>
+<text x="140" y="161" text-anchor="middle" font-family="Arial, sans-serif" font-size="13" font-weight="normal" fill="#18212b">Browser</text>
+<rect x="45" y="260" width="190" height="76" rx="14" fill="#e7f0ff" stroke="#2864a5" stroke-width="3"/>
+<text x="140" y="294" text-anchor="middle" font-family="Arial, sans-serif" font-size="17" font-weight="bold" fill="#18212b">Flight Control</text>
+<text x="140" y="318" text-anchor="middle" font-family="Arial, sans-serif" font-size="13" font-weight="normal" fill="#18212b">Grader traffic</text>
+<rect x="45" y="535" width="190" height="76" rx="14" fill="#f1f2f4" stroke="#626b75" stroke-width="3"/>
+<text x="140" y="569" text-anchor="middle" font-family="Arial, sans-serif" font-size="17" font-weight="bold" fill="#18212b">Instructor view</text>
+<text x="140" y="593" text-anchor="middle" font-family="Arial, sans-serif" font-size="13" font-weight="normal" fill="#18212b">Separate dashboard</text>
+<rect x="315" y="205" width="220" height="92" rx="14" fill="#f5f9ff" stroke="#2864a5" stroke-width="3"/>
+<text x="425" y="247" text-anchor="middle" font-family="Arial, sans-serif" font-size="17" font-weight="bold" fill="#18212b">API coordinator</text>
+<text x="425" y="271" text-anchor="middle" font-family="Arial, sans-serif" font-size="13" font-weight="normal" fill="#18212b">Search and booking API</text>
+<rect x="600" y="90" width="215" height="84" rx="14" fill="#e2f5f4" stroke="#258074" stroke-width="3"/>
+<text x="707" y="128" text-anchor="middle" font-family="Arial, sans-serif" font-size="17" font-weight="bold" fill="#18212b">Catalog router</text>
+<text x="707" y="152" text-anchor="middle" font-family="Arial, sans-serif" font-size="13" font-weight="normal" fill="#18212b">Routes by flight year</text>
+<rect x="900" y="45" width="220" height="82" rx="14" fill="#e2f5f4" stroke="#258074" stroke-width="3"/>
+<text x="1010" y="82" text-anchor="middle" font-family="Arial, sans-serif" font-size="17" font-weight="bold" fill="#18212b">Catalog shard A</text>
+<text x="1010" y="106" text-anchor="middle" font-family="Arial, sans-serif" font-size="13" font-weight="normal" fill="#18212b">2027 flights</text>
+<rect x="900" y="165" width="220" height="82" rx="14" fill="#e2f5f4" stroke="#258074" stroke-width="3"/>
+<text x="1010" y="202" text-anchor="middle" font-family="Arial, sans-serif" font-size="17" font-weight="bold" fill="#18212b">Catalog shard B</text>
+<text x="1010" y="226" text-anchor="middle" font-family="Arial, sans-serif" font-size="13" font-weight="normal" fill="#18212b">2028 flights</text>
+<rect x="600" y="360" width="240" height="92" rx="14" fill="#fff0d9" stroke="#c87500" stroke-width="3"/>
+<text x="720" y="402" text-anchor="middle" font-family="Arial, sans-serif" font-size="17" font-weight="bold" fill="#18212b">Booking primary</text>
+<text x="720" y="426" text-anchor="middle" font-family="Arial, sans-serif" font-size="13" font-weight="normal" fill="#18212b">Authoritative seat locks</text>
+<rect x="930" y="360" width="250" height="92" rx="14" fill="#e5f4e8" stroke="#32804a" stroke-width="3"/>
+<text x="1055" y="402" text-anchor="middle" font-family="Arial, sans-serif" font-size="17" font-weight="bold" fill="#18212b">Synchronous standby</text>
+<text x="1055" y="426" text-anchor="middle" font-family="Arial, sans-serif" font-size="13" font-weight="normal" fill="#18212b">Full booking database copy</text>
+<rect x="600" y="545" width="240" height="76" rx="14" fill="#f2faf3" stroke="#32804a" stroke-width="3"/>
+<text x="720" y="579" text-anchor="middle" font-family="Arial, sans-serif" font-size="17" font-weight="bold" fill="#18212b">Primary data volume</text>
+<text x="720" y="603" text-anchor="middle" font-family="Arial, sans-serif" font-size="13" font-weight="normal" fill="#18212b">Survives container restart</text>
+<rect x="930" y="545" width="250" height="76" rx="14" fill="#f2faf3" stroke="#32804a" stroke-width="3"/>
+<text x="1055" y="579" text-anchor="middle" font-family="Arial, sans-serif" font-size="17" font-weight="bold" fill="#18212b">Standby data volume</text>
+<text x="1055" y="603" text-anchor="middle" font-family="Arial, sans-serif" font-size="13" font-weight="normal" fill="#18212b">Survives container restart</text>
+<rect x="315" y="545" width="220" height="76" rx="14" fill="#f0e9fa" stroke="#7650a1" stroke-width="3"/>
+<text x="425" y="579" text-anchor="middle" font-family="Arial, sans-serif" font-size="17" font-weight="bold" fill="#18212b">Catalog scaler</text>
+<text x="425" y="603" text-anchor="middle" font-family="Arial, sans-serif" font-size="13" font-weight="normal" fill="#18212b">CPU and RAM rules</text>
+<rect x="45" y="690" width="1135" height="48" rx="14" fill="#f7f8fa" stroke="#626b75" stroke-width="3"/>
+<text x="612" y="714" text-anchor="middle" font-family="Arial, sans-serif" font-size="17" font-weight="bold" fill="#18212b">Key distinction: catalog shards split search records; the booking standby is a full replica, not a shard.</text>
+<line x1="235" y1="133" x2="315" y2="235" stroke="#2864a5" stroke-width="3" marker-end="url(#arrow-2864a5)"/>
+<text x="275" y="171" text-anchor="middle" font-family="Arial, sans-serif" font-size="12" fill="#2864a5" stroke="white" stroke-width="5" paint-order="stroke">search / booking</text>
+<line x1="235" y1="295" x2="315" y2="260" stroke="#2864a5" stroke-width="3" marker-end="url(#arrow-2864a5)"/>
+<text x="275" y="278" text-anchor="middle" font-family="Arial, sans-serif" font-size="12" fill="#2864a5" stroke="white" stroke-width="5" paint-order="stroke">grader checks</text>
+<line x1="315" y1="270" x2="235" y2="555" stroke="#626b75" stroke-width="3" marker-end="url(#arrow-626b75)" stroke-dasharray="8 7"/>
+<text x="275" y="410" text-anchor="middle" font-family="Arial, sans-serif" font-size="12" fill="#626b75" stroke="white" stroke-width="5" paint-order="stroke">scores</text>
+<line x1="535" y1="230" x2="600" y2="132" stroke="#258074" stroke-width="3" marker-end="url(#arrow-258074)"/>
+<text x="567" y="174" text-anchor="middle" font-family="Arial, sans-serif" font-size="12" fill="#258074" stroke="white" stroke-width="5" paint-order="stroke">search</text>
+<line x1="815" y1="118" x2="900" y2="86" stroke="#258074" stroke-width="3" marker-end="url(#arrow-258074)"/>
+<text x="857" y="91" text-anchor="middle" font-family="Arial, sans-serif" font-size="12" fill="#258074" stroke="white" stroke-width="5" paint-order="stroke">year-routed reads</text>
+<line x1="815" y1="145" x2="900" y2="205" stroke="#258074" stroke-width="3" marker-end="url(#arrow-258074)"/>
+<text x="857" y="183" text-anchor="middle" font-family="Arial, sans-serif" font-size="12" fill="#258074" stroke="white" stroke-width="5" paint-order="stroke">year-boundary reads</text>
+<line x1="900" y1="112" x2="815" y2="156" stroke="#258074" stroke-width="3" marker-end="url(#arrow-258074)"/>
+<text x="857" y="147" text-anchor="middle" font-family="Arial, sans-serif" font-size="12" fill="#258074" stroke="white" stroke-width="5" paint-order="stroke">schedule rows</text>
+<line x1="900" y1="204" x2="815" y2="164" stroke="#258074" stroke-width="3" marker-end="url(#arrow-258074)"/>
+<text x="857" y="198" text-anchor="middle" font-family="Arial, sans-serif" font-size="12" fill="#258074" stroke="white" stroke-width="5" paint-order="stroke">schedule rows</text>
+<line x1="535" y1="273" x2="600" y2="400" stroke="#c87500" stroke-width="3" marker-end="url(#arrow-c87500)"/>
+<text x="567" y="345" text-anchor="middle" font-family="Arial, sans-serif" font-size="12" fill="#c87500" stroke="white" stroke-width="5" paint-order="stroke">hold / book / cancel</text>
+<line x1="840" y1="406" x2="930" y2="406" stroke="#32804a" stroke-width="3" marker-end="url(#arrow-32804a)"/>
+<text x="885" y="392" text-anchor="middle" font-family="Arial, sans-serif" font-size="12" fill="#32804a" stroke="white" stroke-width="5" paint-order="stroke">synchronous WAL</text>
+<line x1="715" y1="452" x2="715" y2="545" stroke="#32804a" stroke-width="3" marker-end="url(#arrow-32804a)"/>
+<text x="715" y="501" text-anchor="middle" font-family="Arial, sans-serif" font-size="12" fill="#32804a" stroke="white" stroke-width="5" paint-order="stroke">primary storage</text>
+<line x1="1055" y1="452" x2="1055" y2="545" stroke="#32804a" stroke-width="3" marker-end="url(#arrow-32804a)"/>
+<text x="1055" y="501" text-anchor="middle" font-family="Arial, sans-serif" font-size="12" fill="#32804a" stroke="white" stroke-width="5" paint-order="stroke">standby storage</text>
+<line x1="535" y1="580" x2="600" y2="580" stroke="#7650a1" stroke-width="3" marker-end="url(#arrow-7650a1)"/>
+<text x="567" y="566" text-anchor="middle" font-family="Arial, sans-serif" font-size="12" fill="#7650a1" stroke="white" stroke-width="5" paint-order="stroke">scale / rebalance</text>
+</svg>

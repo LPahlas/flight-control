@@ -74,3 +74,19 @@ CREATE TABLE IF NOT EXISTS service_state (
     key TEXT PRIMARY KEY,
     value TIMESTAMPTZ NOT NULL
 );
+
+CREATE TABLE IF NOT EXISTS catalog_topology (
+    singleton BOOLEAN PRIMARY KEY DEFAULT TRUE CHECK (singleton),
+    generation INTEGER NOT NULL CHECK (generation > 0),
+    active_nodes TEXT[] NOT NULL,
+    airport_owners JSONB NOT NULL DEFAULT '{}'::jsonb,
+    year_nodes JSONB NOT NULL DEFAULT '{}'::jsonb,
+    flight_counts JSONB NOT NULL,
+    partition_key TEXT NOT NULL DEFAULT 'year',
+    updated_at TIMESTAMPTZ NOT NULL DEFAULT clock_timestamp()
+);
+
+ALTER TABLE catalog_topology
+    ADD COLUMN IF NOT EXISTS year_nodes JSONB NOT NULL DEFAULT '{}'::jsonb;
+ALTER TABLE catalog_topology
+    ADD COLUMN IF NOT EXISTS partition_key TEXT NOT NULL DEFAULT 'origin';
