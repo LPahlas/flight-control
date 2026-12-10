@@ -149,6 +149,16 @@ def main() -> int:
         "/var/lib/postgresql/data",
         "-w",
     )
+    compose(
+        args.project,
+        "exec",
+        "-T",
+        "-u",
+        "postgres",
+        "db-standby",
+        "touch",
+        "/var/lib/postgresql/data/.promoted",
+    )
     env = os.environ.copy()
     env["AIRLINE_DB_HOST"] = "db-standby"
     env["AIRLINE_REPLICATION_MODE"] = "asynchronous"

@@ -20,8 +20,8 @@
 <text x="190.0" y="464" text-anchor="middle" font-family="Arial" font-size="13">Test 2</text>
 <rect x="148.0" y="85.0" width="34.4" height="355.0" fill="#2864a5"/>
 <text x="165.2" y="80.0" text-anchor="middle" font-family="Arial" font-size="10">1.00</text>
-<rect x="190.0" y="85.0" width="34.4" height="355.0" fill="#e07a24"/>
-<text x="207.2" y="80.0" text-anchor="middle" font-family="Arial" font-size="10">1.00</text>
+<rect x="190.0" y="262.5" width="34.4" height="177.5" fill="#e07a24"/>
+<text x="207.2" y="257.5" text-anchor="middle" font-family="Arial" font-size="10">0.50</text>
 <text x="400.0" y="464" text-anchor="middle" font-family="Arial" font-size="13">Test 3</text>
 <rect x="358.0" y="85.0" width="34.4" height="355.0" fill="#2864a5"/>
 <text x="375.2" y="80.0" text-anchor="middle" font-family="Arial" font-size="10">1.00</text>

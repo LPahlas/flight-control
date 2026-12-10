@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import argparse
 import json
+from http.client import RemoteDisconnected
 import os
 import re
 import subprocess
@@ -58,11 +59,20 @@ def request_json(url: str, *, payload: dict | None = None) -> dict:
         headers={"Content-Type": "application/json"},
         method="POST" if payload is not None else "GET",
     )
-    try:
-        with urlopen(request, timeout=5) as response:
-            result = json.loads(response.read())
-    except (URLError, TimeoutError, json.JSONDecodeError) as exc:
-        raise RuntimeError(f"airline coordinator request failed: {exc}") from exc
+    for attempt in range(3):
+        try:
+            with urlopen(request, timeout=5) as response:
+                result = json.loads(response.read())
+            break
+        except RemoteDisconnected as exc:
+            if attempt == 2:
+                raise RuntimeError(
+                    "airline coordinator closed the connection after 3 attempts; "
+                    "check that the airline service stayed running"
+                ) from exc
+            time.sleep(0.25 * (attempt + 1))
+        except (URLError, TimeoutError, json.JSONDecodeError) as exc:
+            raise RuntimeError(f"airline coordinator request failed: {exc}") from exc
     if not isinstance(result, dict):
         raise RuntimeError("airline coordinator returned a non-object response")
     return result

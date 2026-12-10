@@ -162,83 +162,125 @@ catalog node. Press **Ctrl+C** to stop the controller.
 
 ## 9. Measure booking failover
 
-Use an isolated Compose project so the drill does not stop or change the
-default project's database. The unique project has its own persistent volumes.
-Start it on a free port, for example:
+Run each trial in an isolated Compose project with a unique project name and
+free host port. This gives each trial its own containers and database volumes;
+the drill stops only the primary belonging to the project you specify. Do not
+reuse a project name after a failover, and do not restart that trial's old
+primary after promotion. Keep the project name, port, mode, load-report path,
+and recovery-report path paired throughout the trial.
+
+### Synchronous example
+
+Start an isolated synchronous trial from the repository root. Remove the
+PowerShell overrides after Compose has created the containers so they do not
+affect later Compose commands in that terminal:
 
 ```powershell
-$env:AIRLINE_PORT = "8081"
+$env:AIRLINE_PORT = "8084"
 $env:AIRLINE_REPLICATION_MODE = "synchronous"
-docker compose --project-name recovery-a up --build -d
+docker compose --project-name recovery-sync-6 up --pull always --build -d
 Remove-Item Env:\AIRLINE_PORT
 Remove-Item Env:\AIRLINE_REPLICATION_MODE
 ```
 
-Wait for `http://localhost:8081/health`, then generate booking traffic against
-that port in a second terminal:
+Wait until the airline, database, and standby report healthy:
 
 ```powershell
-uv run python airline\scripts\booking_load.py --url http://127.0.0.1:8081 --duration 300 --workers 8 --output results\load-recovery-a.json
+docker compose --project-name recovery-sync-6 ps
+Invoke-RestMethod "http://127.0.0.1:8084/health"
+Invoke-RestMethod "http://127.0.0.1:8084/admin/cluster/replication" | ConvertTo-Json -Depth 5
 ```
 
-Confirm `/admin/cluster/replication` reports a synchronous standby. While the
-load command is still running, use a third terminal to promote the standby and
-measure recovery:
+Before collecting a measured trial, run a short preflight in another terminal.
+This catches setup errors before the measured load begins:
 
 ```powershell
-uv run python airline\scripts\recovery_drill.py --project recovery-a --port 8081 --load-report results\load-recovery-a.json
+uv run python airline\scripts\booking_load.py --url http://127.0.0.1:8084 --duration 30 --workers 4 --output results\preflight-recovery-sync-6.json
+$preflight = Get-Content results\preflight-recovery-sync-6.json -Raw | ConvertFrom-Json
+if ($preflight.bookings -lt 1 -or $preflight.errors -gt 0) { throw "Preflight failed; do not run the measured trial." }
 ```
 
-The report records recovery time and confirmed booking IDs missing after
-promotion under `results`. The drill intentionally leaves the promoted
-standby running as the new primary; do not restart the old primary as a
-standby without rebuilding its replication state. Use a new project name for
-another trial. Keep each result file for the presentation and paper.
-
-For an asynchronous comparison, start a separate project with the mode
-override, for example on port 8082:
+Confirm replication reports a streaming standby with `sync_state` set to
+`sync`. Start the measured load and leave it running:
 
 ```powershell
-$env:AIRLINE_PORT = "8082"
+uv run python airline\scripts\booking_load.py --url http://127.0.0.1:8084 --duration 300 --workers 8 --output results\load-recovery-sync-6.json
+```
+
+While that command runs, trigger the drill in a third terminal. The drill stops
+the primary, promotes the standby, restarts the API against the promoted
+standby, waits for the load report, and writes a timestamped recovery JSON:
+
+```powershell
+uv run python airline\scripts\recovery_drill.py --project recovery-sync-6 --port 8084 --mode synchronous --load-report results\load-recovery-sync-6.json
+```
+
+Check that the API responds and inspect the report under `results` for recovery
+seconds and confirmed bookings lost. Errors during the failover window can be
+expected; the preflight is the check that the stack handled bookings before
+the drill.
+
+### Asynchronous comparison and repeat trials
+
+Use the same duration and worker count for both replication modes. For each
+additional trial, choose a new project name and free port. For example, the
+first asynchronous trial can use `recovery-async-6` and port `8085`:
+
+```powershell
+$env:AIRLINE_PORT = "8085"
 $env:AIRLINE_REPLICATION_MODE = "asynchronous"
-docker compose --project-name recovery-async-a up --build -d
+docker compose --project-name recovery-async-6 up --pull always --build -d
 Remove-Item Env:\AIRLINE_PORT
 Remove-Item Env:\AIRLINE_REPLICATION_MODE
 ```
 
-Run the same `booking_load.py` command against port 8082 with an output path,
-then:
+Repeat the health and replication checks, preflight, and measured load for
+that project, changing the URL and output filenames consistently:
 
 ```powershell
-uv run python airline\scripts\recovery_drill.py --project recovery-async-a --port 8082 --mode asynchronous --load-report results\load-recovery-async-a.json
+uv run python airline\scripts\booking_load.py --url http://127.0.0.1:8085 --duration 30 --workers 4 --output results\preflight-recovery-async-6.json
+$preflight = Get-Content results\preflight-recovery-async-6.json -Raw | ConvertFrom-Json
+if ($preflight.bookings -lt 1 -or $preflight.errors -gt 0) { throw "Preflight failed; do not run the measured trial." }
+uv run python airline\scripts\booking_load.py --url http://127.0.0.1:8085 --duration 300 --workers 8 --output results\load-recovery-async-6.json
 ```
 
-Repeat with new project names and ports to collect at least two trials per
-mode. Do not compare trials with different worker counts or load durations.
-
-## 10. Create figures for the presentation
-
-After collecting both grader result sets, one-node and two-node search
-summaries, and at least two recovery reports per replication mode, create the
-SVG figures:
+While the measured load is running, start the matching drill from another
+terminal:
 
 ```powershell
-uv run python airline\scripts\make_presentation_figures.py --recovery `
-  results\recovery-recovery-sync-3-20261210T043320Z.json `
-  results\recovery-recovery-sync-4-20261210T043540Z.json `
-  results\recovery-recovery-async-1-20261210T043753Z.json `
-  results\recovery-recovery-async-2-20261210T044021Z.json
+uv run python airline\scripts\recovery_drill.py --project recovery-async-6 --port 8085 --mode asynchronous --load-report results\load-recovery-async-6.json
+```
+
+Collect at least two trials per replication mode, using new project names,
+ports, and result filenames each time. Keep the worker count, load duration,
+and machine the same across trials. The drill leaves the promoted standby
+running as the new primary. Preserve each `recovery-*.json` report and its
+associated `load-*.json` file for reproducibility.
+
+## 10. Regenerate all figures and diagrams
+
+Run these commands from the repository root after updating the grader results,
+search summaries, or recovery reports:
+
+```powershell
+uv run python airline\scripts\make_presentation_figures.py
 uv run python airline\scripts\render_diagrams.py
 ```
 
-The charts are written to `results\figures`: Flight Control scores and Test 2
-load latency, catalog latency summaries and per-trial p95 latency,
-catalog-versus-availability timing, recovery time, confirmed-booking loss, and
-booking response latency. Use `--recovery` to select the recovery reports for
-the four controlled trials; do not include the earlier `localhost` load trial
-when plotting booking latency. The renderer also produces architecture and
-API-sequence SVGs. The chart script checks that Project 2 and Project 3 use
-the same seed and the catalog trials use the same workload settings.
+With no `--recovery` argument, the chart generator discovers every
+`results\recovery-*.json` report automatically. It needs at least two
+synchronous and two asynchronous reports, and every selected recovery report
+must include its booking-load summary. To build only from a chosen comparable
+set, pass those report paths after `--recovery`; use the same workers and load
+duration for trials being compared.
+
+The chart generator writes SVG charts to `results\figures`, including grader
+scores and load latency, catalog latency and per-trial results, search
+component timings, failover recovery time, lost confirmed bookings, and booking
+response latency. The separate diagram renderer writes exactly two additional
+SVGs: `architecture.svg` and `api-sequence.svg`. Those two are design diagrams,
+not data charts. After each new trial, rerun both commands; the first refreshes
+the graphs using current result files and the second refreshes the diagrams.
 
 ## Stop the services
 

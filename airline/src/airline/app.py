@@ -71,16 +71,16 @@ async def lifespan(app: FastAPI) -> AsyncGenerator[None, None]:
     cleanup_task: asyncio.Task | None = None
     catalog_router: CatalogRouter | None = None
     try:
-        await initialize_database(pool)
-        await _wait_out_requested_restart(pool)
         settings = load_settings()
         replication_mode = (
             os.environ.get("AIRLINE_REPLICATION_MODE") or settings.replication.mode
         )
-        await configure_replication(
-            pool,
-            replication_mode,
-        )
+        # Reconfigure replication before startup writes. A promoted standby
+        # can retain synchronous_standby_names from the former primary and
+        # otherwise wait forever for a standby that is no longer available.
+        await configure_replication(pool, replication_mode)
+        await initialize_database(pool)
+        await _wait_out_requested_restart(pool)
         flight_catalogs = [catalog.get(year) for year in settings.catalog.years]
         hosts = os.environ.get("CATALOG_NODE_HOSTS", "").split(",")
         catalog_router = CatalogRouter(

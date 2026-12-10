@@ -1,5 +1,5 @@
 label,seed,test,score,gates_ok,summary,result_file
-project3,4340,2,1.0,True,highest passing step 40/s,results\grader\project3\test-2-seed-4340.json
+project3,4340,2,0.5,True,highest passing step 20/s,results\grader\project3\test-2-seed-4340.json
 project3,4340,3,1.0,True,10 of 10 rounds exact,results\grader\project3\test-3-seed-4340.json
-project3,4340,4,1.0,True,"back in 32 s, 100% correct after",results\grader\project3\test-4-seed-4340.json
+project3,4340,4,1.0,True,"back in 31 s, 100% correct after",results\grader\project3\test-4-seed-4340.json
 project3,4340,5,1.0,True,everything matches,results\grader\project3\test-5-seed-4340.json

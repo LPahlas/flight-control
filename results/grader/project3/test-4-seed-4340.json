@@ -3,62 +3,63 @@
   "gates_ok": true,
   "gates": [],
   "timeline": {
-    "boot_before": "e92464840a964ddba3aa2e96e7fa96ac",
+    "boot_before": "f31b997a30344e06be524cab59698ced",
     "restart_status": 202,
     "restart_at": 60.0,
     "down_at": 61.3,
-    "up_at": 91.7,
-    "boot_after": "9f4beffeaa5843d58852d6e15978ead1",
-    "down_s": 30.4
+    "up_at": 90.9,
+    "boot_after": "72fb6509688c4ade83087fbc36994c9d",
+    "down_s": 29.6
   },
   "lost": [],
   "after_recovery": {
-    "travelers": 442,
+    "travelers": 485,
     "correct": 1.0
   },
-  "summary": "back in 32 s, 100% correct after",
-  "travelers": 929,
-  "travelers_ok": 772,
+  "summary": "back in 31 s, 100% correct after",
+  "travelers": 968,
+  "travelers_ok": 826,
   "failed_because": {
-    "search answered connect: RemoteProtocolError": 157
+    "search answered connect: RemoteProtocolError": 142
   },
   "not_started": 0,
   "ops": {
     "book": {
-      "n": 280,
+      "n": 299,
       "codes": {
-        "402": 29,
-        "201": 251
+        "402": 22,
+        "201": 277
       },
-      "p95_rtt_ms": 34.1,
-      "p95_server_ms": 23.3
+      "p95_rtt_ms": 68.3,
+      "p95_server_ms": 48.0
     },
     "cancel": {
       "n": 17,
       "codes": {
-        "200": 17
+        "200": 16,
+        "connect": 1
       },
-      "p95_rtt_ms": 29.1,
-      "p95_server_ms": 16.1
+      "p95_rtt_ms": 271.9,
+      "p95_server_ms": 42.3
     },
     "hold": {
-      "n": 327,
+      "n": 348,
       "codes": {
-        "201": 327
+        "201": 348
       },
-      "p95_rtt_ms": 30.7,
-      "p95_server_ms": 19.2
+      "p95_rtt_ms": 57.2,
+      "p95_server_ms": 34.7
     },
     "search": {
-      "n": 929,
+      "n": 968,
       "codes": {
-        "200": 772,
-        "connect": 157
+        "200": 826,
+        "connect": 142
       },
-      "p95_rtt_ms": 279.2,
-      "p95_server_ms": 14.0
+      "p95_rtt_ms": 281.5,
+      "p95_server_ms": 34.0
     }
   },
   "violations": {},
-  "duration_s": 191.5
+  "duration_s": 193.0
 }

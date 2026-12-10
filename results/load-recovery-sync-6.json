@@ -1,0 +1,22 @@
+{
+  "searches": 23104,
+  "holds": 454,
+  "bookings": 453,
+  "rejections": 6,
+  "errors": 1790,
+  "duration_seconds": 300,
+  "booking_server_timing_ms": {
+    "count": 453,
+    "average": 74.775,
+    "median": 66.6,
+    "p95": 124.94,
+    "iqr": 17.5
+  },
+  "booking_round_trip_ms": {
+    "count": 454,
+    "average": 88.313,
+    "median": 79.888,
+    "p95": 148.553,
+    "iqr": 19.964
+  }
+}

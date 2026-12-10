@@ -96,7 +96,14 @@ services:
       - bookingstandbydata:/var/lib/postgresql/data
       - ./airline/docker:/scripts:ro
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U airline -d airline"]
+      test:
+        - CMD-SHELL
+        - >-
+          pg_isready -U airline -d airline &&
+          psql -U airline -d airline -Atqc
+          "SELECT NOT pg_is_in_recovery() OR EXISTS
+          (SELECT 1 FROM pg_stat_wal_receiver WHERE status = 'streaming')"
+          | grep -qx t
       interval: 3s
       timeout: 3s
       retries: 30
