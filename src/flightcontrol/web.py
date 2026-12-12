@@ -36,6 +36,10 @@ app = FastAPI(title="Flight Control", docs_url=None, redoc_url=None, openapi_url
 app.add_middleware(GZipMiddleware, minimum_size=2000)
 app.mount("/static", StaticFiles(directory=HERE / "static"), name="static")
 templates = Jinja2Templates(directory=HERE / "templates")
+# Change the stylesheet URL whenever its contents change so browsers don't keep
+# serving a stale cached copy after a dashboard image rebuild.
+CSS_VERSION = hashlib.sha256((HERE / "static" / "style.css").read_bytes()).hexdigest()[:12]
+templates.env.globals["css_version"] = CSS_VERSION
 templates.env.globals["TEST_NAMES"] = store.TEST_NAMES
 templates.env.filters["ago"] = lambda ts: _ago(ts)
 templates.env.filters["pct"] = lambda x: "" if x is None else f"{x * 100:.0f}%"
@@ -67,6 +71,10 @@ async def security_headers(request: Request, call_next):
     resp.headers["X-Content-Type-Options"] = "nosniff"
     resp.headers["Referrer-Policy"] = "no-referrer"
     resp.headers["X-Frame-Options"] = "DENY"
+    if resp.headers.get("content-type", "").startswith("text/html"):
+        # Revalidate the page so the content-hashed stylesheet URL is refreshed
+        # after a CSS change and dashboard image rebuild.
+        resp.headers["Cache-Control"] = "no-cache, must-revalidate"
     return resp
 
 

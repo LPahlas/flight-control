@@ -2,6 +2,9 @@ from __future__ import annotations
 
 import asyncio
 import os
+import time
+from collections.abc import AsyncIterator, Callable
+from contextlib import asynccontextmanager
 from datetime import timezone
 from pathlib import Path
 
@@ -65,11 +68,33 @@ async def configure_replication(
 ) -> None:
     if mode not in {"synchronous", "asynchronous"}:
         raise ValueError(f"unsupported replication mode: {mode}")
-    if mode == "synchronous":
-        standby_names = _SYNCHRONOUS_STANDBY_NAMES
-    else:
-        standby_names = ""
+    standby_names = _SYNCHRONOUS_STANDBY_NAMES if mode == "synchronous" else ""
     async with pool.connection() as conn:
+        if mode == "synchronous":
+            # A promoted cluster has no connected WAL receiver on the original
+            # primary. Reject it before ALTER SYSTEM or any startup writes.
+            row = await fetch_one(
+                conn,
+                """
+                SELECT EXISTS (
+                    SELECT 1 FROM pg_stat_replication
+                    WHERE application_name = 'booking_standby'
+                      AND state = 'streaming'
+                ) AS connected
+                """,
+            )
+            if not row or not row["connected"]:
+                await conn.rollback()
+                raise RuntimeError(
+                    "Cannot start in synchronous mode: booking_standby is not a "
+                    "streaming replica. The standby volume may already be promoted; "
+                    "use a fresh, unique Compose project and volume for this trial."
+                )
+            await conn.rollback()
+
+        # Configure without synchronous commit waits, then wait until PostgreSQL
+        # reports the designated standby as synchronous. Startup DDL must not be
+        # allowed to block waiting on a standby that has not reached sync state.
         await conn.set_autocommit(True)
         try:
             await conn.execute(
@@ -80,6 +105,7 @@ async def configure_replication(
             row = await fetch_one(conn, "SELECT pg_reload_conf() AS reloaded")
             if not row or not row["reloaded"]:
                 raise RuntimeError("PostgreSQL did not reload replication settings")
+
             deadline = asyncio.get_running_loop().time() + 5
             while True:
                 row = await fetch_one(
@@ -96,8 +122,60 @@ async def configure_replication(
                         f"configured value {standby_names!r} (current: {current!r})"
                     )
                 await asyncio.sleep(0.1)
+
+            if mode == "synchronous":
+                sync_deadline = asyncio.get_running_loop().time() + 20
+                while True:
+                    row = await fetch_one(
+                        conn,
+                        """
+                        SELECT EXISTS (
+                            SELECT 1 FROM pg_stat_replication
+                            WHERE application_name = 'booking_standby'
+                              AND state = 'streaming'
+                              AND sync_state = 'sync'
+                        ) AS ready
+                        """,
+                    )
+                    if row and row["ready"]:
+                        break
+                    if asyncio.get_running_loop().time() >= sync_deadline:
+                        raise RuntimeError(
+                            "booking_standby connected but did not enter sync state "
+                            "within 20 seconds; refusing to start writes"
+                        )
+                    await conn.rollback()
+                    await asyncio.sleep(0.1)
         finally:
+            if conn.info.transaction_status.name != "IDLE":
+                await conn.rollback()
             await conn.set_autocommit(False)
+
+
+@asynccontextmanager
+async def measured_transaction(
+    conn: AsyncConnection,
+    record_commit: Callable[[float | None], None] | None = None,
+) -> AsyncIterator[None]:
+    """Commit a transaction and optionally record its successful commit wait."""
+    transaction = conn.transaction()
+    await transaction.__aenter__()
+    try:
+        yield
+    except BaseException as exc:
+        await transaction.__aexit__(type(exc), exc, exc.__traceback__)
+        raise
+    else:
+        commit_started = time.perf_counter()
+        try:
+            await transaction.__aexit__(None, None, None)
+        except BaseException:
+            if record_commit is not None:
+                record_commit(None)
+            raise
+        else:
+            if record_commit is not None:
+                record_commit((time.perf_counter() - commit_started) * 1000)
 
 
 async def seed_catalog(pool: AsyncConnectionPool) -> None:

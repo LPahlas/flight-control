@@ -13,68 +13,217 @@ from flightcontrol import catalog
 API_BASE_URL = os.environ.get("AIRLINE_API_BASE_URL", "http://127.0.0.1:8080").rstrip("/")
 
 USER_CSS = """
-:root {
-  color-scheme: light;
-  --body-background-fill: #f4f1ea;
-  --body-text-color: #1d232b;
-  --block-background-fill: #fffdf8;
-  --block-border-color: #ddd5c6;
-  --input-background-fill: #fffdf8;
-  --input-border-color: #cfc5b2;
-  --color-accent: #c76a00;
+:root, .gradio-container, .gradio-container.dark, gradio-app {
+  color-scheme: light !important;
+  --page: #f5f7fa;
+  --panel: #ffffff;
+  --panel-muted: #eef2f6;
+  --ink: #253449;
+  --muted: #687789;
+  --line: #dce3eb;
+  --accent: #3478c6;
+  --accent-hover: #245d9d;
+  --accent-soft: #e8f1fc;
+  --good: #237a55;
+  --bad: #bd4545;
+  --focus: 0 0 0 3px rgb(52 120 198 / 18%);
+  --body-background-fill: var(--page) !important;
+  --body-text-color: var(--ink) !important;
+  --background-fill-primary: var(--page) !important;
+  --background-fill-secondary: var(--panel-muted) !important;
+  --background-fill-tertiary: var(--panel) !important;
+  --block-background-fill: var(--panel) !important;
+  --block-label-background-fill: var(--panel-muted) !important;
+  --panel-background-fill: var(--panel) !important;
+  --input-background-fill: var(--panel) !important;
+  --input-border-color: var(--line) !important;
+  --block-border-color: var(--line) !important;
+  --button-primary-background-fill: var(--accent) !important;
+  --button-primary-background-fill-hover: var(--accent-hover) !important;
+  --button-secondary-background-fill: var(--panel) !important;
+  --button-secondary-background-fill-hover: var(--accent-soft) !important;
+  --color-accent: var(--accent) !important;
 }
-html, body, #root, gradio-app, .gradio-container {
-  background-color: #f4f1ea !important;
-  color: #1d232b !important;
+html, body, #root, gradio-app, .gradio-container,
+.gradio-container.dark, .gradio-container [role="tabpanel"] {
+  background: var(--page) !important;
+  color: var(--ink) !important;
 }
 .gradio-container {
   max-width: 1120px !important;
   margin: auto;
-  font-family: "IBM Plex Sans", system-ui, sans-serif;
+  color: var(--ink) !important;
+  font-family: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
 }
-.gradio-container .prose, .gradio-container .prose * {
-  color: #1d232b !important;
+.gradio-container h1, .gradio-container h2, .gradio-container h3,
+.gradio-container .prose, .gradio-container .prose * { color: var(--ink) !important; }
+.gradio-container a { color: var(--accent) !important; }
+.gradio-container .block, .gradio-container .form, .gradio-container .tabitem,
+.gradio-container .container, .gradio-container .panel,
+.gradio-container fieldset, .gradio-container [role="tabpanel"],
+.gradio-container [data-testid="block-info"],
+.gradio-container [data-testid="accordion"] {
+  background: var(--panel) !important;
+  color: var(--ink) !important;
+  border-color: var(--line) !important;
+  border-radius: 8px !important;
 }
-.gradio-container .block, .gradio-container .form, .gradio-container .tabitem {
-  background-color: #fffdf8 !important;
-  color: #1d232b !important;
-  border-color: #ddd5c6 !important;
-  border-radius: 12px !important;
-}
-.gradio-container label, .gradio-container label span {
-  color: #38424d !important;
-}
-.gradio-container span, .gradio-container .info-text {
-  color: #38424d !important;
-}
+.gradio-container label, .gradio-container label span,
+.gradio-container span, .gradio-container .info-text { color: var(--muted) !important; }
 .gradio-container .wrap, .gradio-container .wrap-inner,
-.gradio-container .secondary-wrap {
-  background-color: #fffdf8 !important;
-  color: #1d232b !important;
+.gradio-container .secondary-wrap, .gradio-container .input-container,
+.gradio-container .component-wrap, .gradio-container .styler,
+.gradio-container .form, .gradio-container .block,
+.gradio-container .container, .gradio-container .timebox,
+.gradio-container .label-content, .gradio-container .icon-wrap,
+.gradio-container [role="tabpanel"], .gradio-container fieldset {
+  background-color: var(--panel) !important;
+  color: var(--ink) !important;
+  border-color: var(--line) !important;
+}
+.gradio-container .styler {
+  background-color: var(--page) !important;
+  border-radius: 8px !important;
+}
+.gradio-container .form, .gradio-container .block,
+.gradio-container .container, .gradio-container .tabitem,
+.gradio-container .trip-search-card, .gradio-container .flight-results-card,
+.gradio-container .traveler-details-card {
+  border-radius: 8px !important;
+}
+.gradio-container .trip-search-card,
+.gradio-container .flight-results-card,
+.gradio-container .traveler-details-card {
+  background: var(--panel) !important;
+  border: 1px solid var(--line) !important;
+  border-radius: 8px !important;
+  padding: 20px !important;
+  margin: 0 0 18px !important;
+  box-shadow: 0 5px 18px rgb(25 42 62 / 6%);
 }
 .gradio-container input:not([type="checkbox"]):not([type="radio"]),
 .gradio-container textarea, .gradio-container select,
 .gradio-container [role="combobox"] {
-  background-color: #fffdf8 !important;
-  color: #1d232b !important;
-  border-color: #cfc5b2 !important;
-}
-.gradio-container button:not(.primary) {
-  background-color: #fffdf8 !important;
-  color: #1d232b !important;
-  border: 1px solid #cfc5b2 !important;
-  border-color: #cfc5b2 !important;
+  background: var(--panel) !important;
+  color: var(--ink) !important;
+  border: 1px solid var(--line) !important;
   border-radius: 8px !important;
 }
-.gradio-container button.primary {
-  background: #c76a00 !important;
-  border-color: #c76a00 !important;
-  color: #1b1203 !important;
+.gradio-container input:focus-visible, .gradio-container textarea:focus-visible,
+.gradio-container select:focus-visible, .gradio-container [role="combobox"]:focus-visible {
+  outline: none !important;
+  border-color: var(--accent) !important;
+  box-shadow: var(--focus) !important;
 }
-.gradio-container button.stop {
-  background: #fffdf8 !important;
-  border: 1px solid #b3261e !important;
-  color: #b3261e !important;
+.gradio-container input[type="radio"], .gradio-container input[type="checkbox"] { accent-color: var(--accent) !important; }
+.gradio-container [role="radio"] {
+  background: var(--panel-muted) !important;
+  color: var(--ink) !important;
+  border: 1px solid var(--line) !important;
+  border-radius: 7px !important;
+}
+.gradio-container [role="radio"][aria-checked="true"] {
+  background: var(--accent-soft) !important;
+  border-color: var(--accent) !important;
+  color: var(--accent-hover) !important;
+  box-shadow: inset 0 0 0 1px var(--accent) !important;
+}
+.gradio-container [role="tab"] {
+  background: transparent !important;
+  color: var(--muted) !important;
+  border-bottom: 2px solid transparent !important;
+}
+.gradio-container [role="tab"][aria-selected="true"] {
+  background: var(--accent-soft) !important;
+  color: var(--accent-hover) !important;
+  border-bottom: 2px solid var(--accent) !important;
+}
+.gradio-container button:not(.primary) {
+  background: var(--panel) !important;
+  color: var(--accent) !important;
+  border: 1px solid var(--line) !important;
+  border-radius: 8px !important;
+}
+.gradio-container button:not(.primary):hover {
+  background: var(--accent-soft) !important;
+  border-color: var(--accent) !important;
+  color: var(--accent-hover) !important;
+}
+.gradio-container button.primary {
+  background: var(--accent) !important;
+  border-color: var(--accent) !important;
+  color: #ffffff !important;
+  border-radius: 8px !important;
+}
+.gradio-container button.primary:hover { background: var(--accent-hover) !important; border-color: var(--accent-hover) !important; }
+.gradio-container button.stop { background: var(--panel) !important; border: 1px solid var(--bad) !important; color: var(--bad) !important; }
+.gradio-container button:focus-visible { outline: none !important; box-shadow: var(--focus) !important; }
+.gradio-container table { border-color: var(--line) !important; }
+/* Higher specificity than Gradio's generated :root.dark, even if theme.css loads last. */
+:root.dark:root {
+  color-scheme: light !important;
+  --neutral-50: #f5f7fa !important;
+  --neutral-100: #253449 !important;
+  --neutral-200: #253449 !important;
+  --neutral-300: #687789 !important;
+  --neutral-400: #687789 !important;
+  --neutral-500: #687789 !important;
+  --neutral-600: #dce3eb !important;
+  --neutral-700: #dce3eb !important;
+  --neutral-800: #ffffff !important;
+  --neutral-900: #eef2f6 !important;
+  --neutral-950: #f5f7fa !important;
+  --body-background-fill: #f5f7fa !important;
+  --body-text-color: #253449 !important;
+  --body-text-color-subdued: #687789 !important;
+  --background-fill-primary: #f5f7fa !important;
+  --background-fill-secondary: #eef2f6 !important;
+  --block-background-fill: #ffffff !important;
+  --block-label-background-fill: #eef2f6 !important;
+  --panel-background-fill: #ffffff !important;
+  --input-background-fill: #ffffff !important;
+  --input-background-fill-hover: #ffffff !important;
+  --input-background-fill-focus: #ffffff !important;
+  --input-border-color: #dce3eb !important;
+  --input-border-color-focus: #3478c6 !important;
+  --border-color-primary: #dce3eb !important;
+  --block-border-color: #dce3eb !important;
+  --color-accent: #3478c6 !important;
+  --color-accent-soft: #e8f1fc !important;
+  --button-primary-background-fill: #3478c6 !important;
+  --button-primary-background-fill-hover: #245d9d !important;
+  --button-primary-text-color: #ffffff !important;
+  --button-secondary-background-fill: #ffffff !important;
+  --button-secondary-background-fill-hover: #e8f1fc !important;
+  --button-secondary-text-color: #3478c6 !important;
+  --button-secondary-border-color: #dce3eb !important;
+  --button-secondary-border-color-hover: #3478c6 !important;
+  --checkbox-background-color: #ffffff !important;
+  --checkbox-label-background-fill: #eef2f6 !important;
+  --checkbox-label-background-fill-selected: #e8f1fc !important;
+  --checkbox-label-text-color: #253449 !important;
+  --checkbox-label-text-color-selected: #245d9d !important;
+  --table-even-background-fill: #ffffff !important;
+  --table-odd-background-fill: #f5f7fa !important;
+  --code-background-fill: #eef2f6 !important;
+}
+:root.dark:root body, :root.dark:root .gradio-container,
+:root.dark:root .gradio-container .block,
+:root.dark:root .gradio-container .form,
+:root.dark:root .gradio-container .tabitem,
+:root.dark:root .gradio-container [role="tabpanel"],
+:root.dark:root .gradio-container [data-testid="block-info"],
+:root.dark:root .gradio-container [data-testid="accordion"] {
+  background-color: #f5f7fa !important;
+  color: #253449 !important;
+}
+:root.dark:root .gradio-container .block,
+:root.dark:root .gradio-container .form,
+:root.dark:root .gradio-container .tabitem,
+:root.dark:root .gradio-container [data-testid="block-info"],
+:root.dark:root .gradio-container [data-testid="accordion"] {
+  background-color: #ffffff !important;
+  border-color: #dce3eb !important;
 }
 footer { display: none !important; }
 """
@@ -349,7 +498,71 @@ def build_ui() -> gr.Blocks:
     ]
     with gr.Blocks(
         title="Northwind Air",
-        theme=gr.themes.Soft(primary_hue="orange", neutral_hue="stone"),
+        theme=gr.themes.Soft(primary_hue="blue", neutral_hue="slate").set(
+            body_background_fill="#f5f7fa",
+            body_background_fill_dark="#f5f7fa",
+            body_text_color="#253449",
+            body_text_color_dark="#253449",
+            body_text_color_subdued="#687789",
+            body_text_color_subdued_dark="#687789",
+            background_fill_primary="#f5f7fa",
+            background_fill_primary_dark="#f5f7fa",
+            background_fill_secondary="#eef2f6",
+            background_fill_secondary_dark="#eef2f6",
+            block_background_fill="#ffffff",
+            block_background_fill_dark="#ffffff",
+            block_border_color="#dce3eb",
+            block_border_color_dark="#dce3eb",
+            block_label_background_fill="#eef2f6",
+            block_label_background_fill_dark="#eef2f6",
+            panel_background_fill="#ffffff",
+            panel_background_fill_dark="#ffffff",
+            input_background_fill="#ffffff",
+            input_background_fill_dark="#ffffff",
+            input_background_fill_focus="#ffffff",
+            input_background_fill_focus_dark="#ffffff",
+            input_background_fill_hover="#ffffff",
+            input_background_fill_hover_dark="#ffffff",
+            input_border_color="#dce3eb",
+            input_border_color_dark="#dce3eb",
+            input_border_color_focus="#3478c6",
+            input_border_color_focus_dark="#3478c6",
+            button_primary_background_fill="#3478c6",
+            button_primary_background_fill_dark="#3478c6",
+            button_primary_background_fill_hover="#245d9d",
+            button_primary_background_fill_hover_dark="#245d9d",
+            button_primary_text_color="#ffffff",
+            button_primary_text_color_dark="#ffffff",
+            button_secondary_background_fill="#ffffff",
+            button_secondary_background_fill_dark="#ffffff",
+            button_secondary_background_fill_hover="#e8f1fc",
+            button_secondary_background_fill_hover_dark="#e8f1fc",
+            button_secondary_text_color="#3478c6",
+            button_secondary_text_color_dark="#3478c6",
+            button_secondary_border_color="#dce3eb",
+            button_secondary_border_color_dark="#dce3eb",
+            button_secondary_border_color_hover="#3478c6",
+            button_secondary_border_color_hover_dark="#3478c6",
+            checkbox_background_color="#ffffff",
+            checkbox_background_color_dark="#ffffff",
+            checkbox_background_color_selected="#3478c6",
+            checkbox_background_color_selected_dark="#3478c6",
+            checkbox_label_background_fill="#eef2f6",
+            checkbox_label_background_fill_dark="#eef2f6",
+            checkbox_label_background_fill_selected="#e8f1fc",
+            checkbox_label_background_fill_selected_dark="#e8f1fc",
+            checkbox_label_text_color="#253449",
+            checkbox_label_text_color_dark="#253449",
+            checkbox_label_text_color_selected="#245d9d",
+            checkbox_label_text_color_selected_dark="#245d9d",
+            radio_circle="#3478c6",
+            block_radius="8px",
+            container_radius="8px",
+            input_radius="7px",
+            button_small_radius="7px",
+            button_medium_radius="7px",
+            button_large_radius="8px",
+        ),
     ) as demo:
         gr.Markdown(
             "# Northwind Air\n"
@@ -359,7 +572,7 @@ def build_ui() -> gr.Blocks:
         itinerary_map = gr.State({})
 
         with gr.Tab("Book a trip"):
-            with gr.Group():
+            with gr.Group(elem_classes=["trip-search-card"]):
                 with gr.Row():
                     origin = gr.Dropdown(
                         airport_choices,
@@ -390,35 +603,37 @@ def build_ui() -> gr.Blocks:
                     )
                 search_button = gr.Button("Search flights", variant="primary")
 
-            search_message = gr.Markdown()
-            itinerary = gr.Dropdown(
-                choices=[],
-                label="Available flights",
-                interactive=True,
-            )
-            hold_button = gr.Button("Hold these seats")
-            hold_message = gr.Markdown()
+            with gr.Group(elem_classes=["flight-results-card"]):
+                search_message = gr.Markdown()
+                itinerary = gr.Dropdown(
+                    choices=[],
+                    label="Available flights",
+                    interactive=True,
+                )
+                hold_button = gr.Button("Hold these seats")
+                hold_message = gr.Markdown()
 
-            gr.Markdown("#### Traveler and payment details")
-            passenger_names = gr.Textbox(
-                label="Traveler names",
-                placeholder="One name per line",
-                lines=3,
-            )
-            payment = gr.Radio(
-                choices=[
-                    ("Use successful demo payment", "success"),
-                    ("Test a declined payment", "decline"),
-                ],
-                value="success",
-                label="Payment",
-            )
-            book_button = gr.Button("Confirm booking", variant="primary")
-            booking_message = gr.Markdown()
-            booking_reference = gr.Textbox(
-                label="Your booking reference",
-                interactive=False,
-            )
+            with gr.Group(elem_classes=["traveler-details-card"]):
+                gr.Markdown("#### Traveler and payment details")
+                passenger_names = gr.Textbox(
+                    label="Traveler names",
+                    placeholder="One name per line",
+                    lines=3,
+                )
+                payment = gr.Radio(
+                    choices=[
+                        ("Use successful demo payment", "success"),
+                        ("Test a declined payment", "decline"),
+                    ],
+                    value="success",
+                    label="Payment",
+                )
+                book_button = gr.Button("Confirm booking", variant="primary")
+                booking_message = gr.Markdown()
+                booking_reference = gr.Textbox(
+                    label="Your booking reference",
+                    interactive=False,
+                )
 
             search_button.click(
                 _search,

@@ -9,10 +9,10 @@ from psycopg_pool import AsyncConnectionPool
 
 from flightcontrol import catalog
 
-from ..db import fetch_one
+from ..db import fetch_one, measured_transaction
 from ..itineraries import resolve_itinerary
 from ..seats import availability, lock_flights
-from .common import ApiError, get_pool
+from .common import ApiError, get_pool, record_commit_latency
 
 router = APIRouter()
 
@@ -40,8 +40,15 @@ async def make_hold(
     price_cents = sum(fares.values())
     hold_id = f"h_{uuid.uuid4().hex}"
 
+    commit_durations_ms: list[float] = []
+
+    def on_commit(duration_ms: float | None) -> None:
+        if duration_ms is not None:
+            commit_durations_ms.append(duration_ms)
+        record_commit_latency(duration_ms)
+
     async with pool.connection() as conn:
-        async with conn.transaction():
+        async with measured_transaction(conn, on_commit):
             locked = await lock_flights(conn, flight_ids)
             if len(locked) != len(flight_ids):
                 raise ApiError(404, "unknown_flight", "itinerary contains an unknown flight")
@@ -85,7 +92,7 @@ async def make_hold(
                 )
 
     expires_at: datetime = row["expires_at"]
-    return {
+    response = {
         "hold_id": hold_id,
         "itinerary_id": request.itinerary_id,
         "passengers": request.passengers,
@@ -93,3 +100,6 @@ async def make_hold(
         "total_cents": price_cents * request.passengers,
         "expires_at": catalog.iso(expires_at),
     }
+    if commit_durations_ms:
+        response["commit_latency_ms"] = round(commit_durations_ms[-1], 3)
+    return response

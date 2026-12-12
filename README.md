@@ -162,6 +162,12 @@ catalog node. Press **Ctrl+C** to stop the controller.
 
 ## 9. Measure booking failover
 
+Always use a fresh project name and free host port for each trial. A promoted
+standby volume is now a primary and cannot be reused as a standby. Before
+starting the measured load, verify the standby is streaming with `sync_state=sync`
+(or `async` for asynchronous trials). The updated API fails fast if synchronous
+mode has no streaming synchronous standby.
+
 Run each trial in an isolated Compose project with a unique project name and
 free host port. This gives each trial its own containers and database volumes;
 the drill stops only the primary belonging to the project you specify. Do not

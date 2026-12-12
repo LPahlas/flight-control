@@ -38,7 +38,9 @@ def get_json(url: str) -> tuple[int, dict]:
         return exc.code, body
 
 
-def post_json(url: str, payload: dict) -> tuple[int, dict, float | None]:
+def post_json(
+    url: str, payload: dict
+) -> tuple[int, dict, float | None, float | None]:
     request = Request(
         url,
         data=json.dumps(payload).encode("utf-8"),
@@ -47,22 +49,26 @@ def post_json(url: str, payload: dict) -> tuple[int, dict, float | None]:
     )
     try:
         with urlopen(request, timeout=5) as response:
-            server_ms = _server_timing_ms(response.headers.get("Server-Timing"))
-            return response.status, json.loads(response.read()), server_ms
+            timing = response.headers.get("Server-Timing")
+            server_ms = _server_timing_ms(timing, "app")
+            commit_ms = _server_timing_ms(timing, "commit")
+            return response.status, json.loads(response.read()), server_ms, commit_ms
     except HTTPError as exc:
         try:
             body = json.loads(exc.read())
         except json.JSONDecodeError:
             body = {}
-        server_ms = _server_timing_ms(exc.headers.get("Server-Timing"))
-        return exc.code, body, server_ms
+        timing = exc.headers.get("Server-Timing")
+        server_ms = _server_timing_ms(timing, "app")
+        commit_ms = _server_timing_ms(timing, "commit")
+        return exc.code, body, server_ms, commit_ms
 
 
-def _server_timing_ms(value: str | None) -> float | None:
+def _server_timing_ms(value: str | None, metric_name: str) -> float | None:
     if not value:
         return None
     for metric in value.split(","):
-        if metric.strip().startswith("app;dur="):
+        if metric.strip().startswith(f"{metric_name};dur="):
             try:
                 return float(metric.strip().split("=", 1)[1])
             except ValueError:
@@ -106,18 +112,44 @@ def main() -> int:
         "errors": 0,
     }
     booking_server_ms: list[float] = []
+    booking_commit_ms: list[float] = []
+    write_commit_ms: list[float] = []
     booking_round_trip_ms: list[float] = []
+    search_statuses: dict[str, int] = {}
+    hold_statuses: dict[str, int] = {}
+    booking_statuses: dict[str, int] = {}
+    error_types: dict[str, int] = {}
     lock = threading.Lock()
     base_url = args.url.rstrip("/")
+    commit_latency_available = False
+    try:
+        with urlopen(f"{base_url}/admin/cluster/commit-metrics?reset=true", timeout=5) as response:
+            commit_latency_available = response.status == 200
+    except (OSError, ValueError):
+        pass
 
     def increment(key: str) -> None:
         with lock:
             counts[key] += 1
 
-    def record_booking(server_ms: float | None, round_trip_ms: float) -> None:
+    def record_status(target: dict[str, int], status: int | None) -> None:
+        key = str(status) if status is not None else "no response"
+        with lock:
+            target[key] = target.get(key, 0) + 1
+
+    def record_error(exc: Exception) -> None:
+        with lock:
+            name = type(exc).__name__
+            error_types[name] = error_types.get(name, 0) + 1
+
+    def record_booking(
+        server_ms: float | None, commit_ms: float | None, round_trip_ms: float
+    ) -> None:
         with lock:
             if server_ms is not None:
                 booking_server_ms.append(server_ms)
+            if commit_ms is not None:
+                booking_commit_ms.append(commit_ms)
             booking_round_trip_ms.append(round_trip_ms)
 
     def worker(worker_id: int) -> None:
@@ -136,22 +168,28 @@ def main() -> int:
             try:
                 status, search = get_json(f"{base_url}/search?{query}")
                 increment("searches")
+                record_status(search_statuses, status)
                 if status != 200:
                     increment("errors")
                     continue
                 options = search.get("itineraries", [])
                 if not options:
                     continue
-                status, hold, _ = post_json(
+                status, hold, _, _ = post_json(
                     f"{base_url}/holds",
                     {"itinerary_id": options[0]["itinerary_id"], "passengers": 1},
                 )
+                record_status(hold_statuses, status)
                 if status != 201:
                     increment("rejections" if status == 409 else "errors")
                     continue
+                hold_commit = hold.get("commit_latency_ms")
+                if hold_commit is not None:
+                    with lock:
+                        write_commit_ms.append(float(hold_commit))
                 increment("holds")
                 booking_started = time.perf_counter()
-                status, _, booking_server = post_json(
+                status, booking_body, booking_server, booking_commit = post_json(
                     f"{base_url}/bookings",
                     {
                         "hold_id": hold["hold_id"],
@@ -161,13 +199,22 @@ def main() -> int:
                     },
                 )
                 booking_round_trip = (time.perf_counter() - booking_started) * 1000
-                record_booking(booking_server, booking_round_trip)
+                if booking_commit is None and isinstance(booking_body, dict):
+                    raw_commit_ms = booking_body.get("commit_latency_ms")
+                    if raw_commit_ms is not None:
+                        booking_commit = float(raw_commit_ms)
+                record_booking(booking_server, booking_commit, booking_round_trip)
+                record_status(booking_statuses, status)
+                if booking_commit is not None:
+                    with lock:
+                        write_commit_ms.append(booking_commit)
                 if status not in {200, 201}:
                     increment("rejections" if status == 410 else "errors")
                     continue
                 increment("bookings")
-            except (OSError, ValueError, KeyError):
+            except (OSError, ValueError, KeyError) as exc:
                 increment("errors")
+                record_error(exc)
                 time.sleep(0.1)
 
     with ThreadPoolExecutor(max_workers=args.workers) as executor:
@@ -181,9 +228,48 @@ def main() -> int:
         except KeyboardInterrupt:
             stopped.set()
             raise
+    commit_metrics: dict = {"count": 0, "average_ms": 0, "median_ms": 0, "p95_ms": 0}
+    if commit_latency_available:
+        try:
+            with urlopen(f"{base_url}/admin/cluster/commit-metrics", timeout=5) as response:
+                commit_metrics = json.loads(response.read())
+        except (OSError, ValueError, json.JSONDecodeError):
+            commit_metrics["unavailable"] = True
+
     summary = {
         **counts,
+        "search_statuses": search_statuses,
+        "hold_statuses": hold_statuses,
+        "booking_statuses": booking_statuses,
+        "error_types": error_types,
+        "commit_metric_endpoint": commit_metrics,
         "duration_seconds": args.duration,
+        "booking_commit_latency_ms": {
+            "count": len(booking_commit_ms),
+            "average": round(statistics.mean(booking_commit_ms), 3)
+            if booking_commit_ms
+            else 0,
+            "median": round(percentile(booking_commit_ms, 0.5), 3),
+            "p95": round(percentile(booking_commit_ms, 0.95), 3),
+            "iqr": round(
+                percentile(booking_commit_ms, 0.75)
+                - percentile(booking_commit_ms, 0.25),
+                3,
+            ),
+        },
+        "all_write_commit_latency_ms": {
+            "count": len(write_commit_ms),
+            "average": round(statistics.mean(write_commit_ms), 3)
+            if write_commit_ms
+            else 0,
+            "median": round(percentile(write_commit_ms, 0.5), 3),
+            "p95": round(percentile(write_commit_ms, 0.95), 3),
+            "iqr": round(
+                percentile(write_commit_ms, 0.75)
+                - percentile(write_commit_ms, 0.25),
+                3,
+            ),
+        },
         "booking_server_timing_ms": {
             "count": len(booking_server_ms),
             "average": round(statistics.mean(booking_server_ms), 3)

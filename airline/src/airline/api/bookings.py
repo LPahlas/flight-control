@@ -6,9 +6,9 @@ from fastapi import APIRouter, Depends
 from pydantic import BaseModel, ConfigDict, Field
 from psycopg_pool import AsyncConnectionPool
 
-from ..db import fetch_one, jsonb
+from ..db import fetch_one, jsonb, measured_transaction
 from ..seats import lock_flights
-from .common import ApiError, booking_payload, get_pool
+from .common import ApiError, booking_payload, get_pool, record_commit_latency
 
 router = APIRouter()
 
@@ -48,9 +48,15 @@ async def create_booking(
     passengers = request_body["passengers"]
     status_code: int
     response_body: dict
+    commit_durations_ms: list[float] = []
+
+    def on_commit(duration_ms: float | None) -> None:
+        if duration_ms is not None:
+            commit_durations_ms.append(duration_ms)
+        record_commit_latency(duration_ms)
 
     async with pool.connection() as conn:
-        async with conn.transaction():
+        async with measured_transaction(conn, on_commit):
             await conn.execute(
                 """
                 INSERT INTO idempotency_keys (idempotency_key, request_body)
@@ -189,7 +195,13 @@ async def create_booking(
                 conn, request.idempotency_key, status_code, response_body
             )
 
-    return _json_response(status_code, response_body)
+    if commit_durations_ms and status_code in (200, 201):
+        response_body = dict(response_body)
+        response_body["commit_latency_ms"] = round(commit_durations_ms[-1], 3)
+    response = _json_response(status_code, response_body)
+    if commit_durations_ms:
+        response.headers["Server-Timing"] = f"commit;dur={commit_durations_ms[-1]:.3f}"
+    return response
 
 
 def _json_response(status_code: int, body: dict):

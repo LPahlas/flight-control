@@ -13,7 +13,7 @@ from ..catalog_router import CatalogRouter
 from ..cluster_config import load_settings
 from ..db import fetch_all, fetch_one
 from ..seats import availability
-from .common import ApiError, booking_payload, get_catalog_router, get_pool
+from .common import ApiError, booking_payload, commit_latency_snapshot, get_catalog_router, get_pool
 
 router = APIRouter()
 
@@ -121,6 +121,30 @@ async def catalog_explain(
 @router.get("/admin/cluster/metrics")
 async def cluster_metrics(request: Request) -> dict:
     return request.app.state.request_metrics.snapshot()
+
+
+@router.get("/admin/cluster/commit-metrics")
+async def commit_metrics(reset: bool = False) -> dict:
+    """Commit-only wall time for successful write transactions on this API process."""
+    import statistics
+
+    snapshot = commit_latency_snapshot(reset=reset)
+    ordered = sorted(snapshot["durations_ms"])
+    result = {
+        "count": len(ordered),
+        "attempts": snapshot["attempts"],
+        "failed_commits": snapshot["failures"],
+        "average_ms": 0,
+        "median_ms": 0,
+        "p95_ms": 0,
+    }
+    if ordered:
+        result.update(
+            average_ms=round(statistics.fmean(ordered), 3),
+            median_ms=round(statistics.median(ordered), 3),
+            p95_ms=round(ordered[min(len(ordered) - 1, int(0.95 * len(ordered)))], 3),
+        )
+    return result
 
 
 @router.get("/admin/cluster/replication")

@@ -358,6 +358,41 @@ def main() -> int:
     )
     if any(item.get("booking_load") is None for item in recovery_data):
         raise ValueError("each recovery report must include its booking-load latency report")
+    if any(
+        not item["booking_load"].get("booking_commit_latency_ms", {}).get("count")
+        for item in recovery_data
+    ):
+        raise ValueError(
+            "each selected recovery report needs measured booking commit latency; "
+            "rerun booking_load.py with the updated API"
+        )
+    commit_latency_series = [
+        (
+            "Median",
+            [
+                float(item["booking_load"]["booking_commit_latency_ms"]["median"])
+                for item in recovery_data
+            ],
+        ),
+        (
+            "p95",
+            [
+                float(item["booking_load"]["booking_commit_latency_ms"]["p95"])
+                for item in recovery_data
+            ],
+        ),
+    ]
+    chart_svg(
+        title="Booking transaction commit latency",
+        subtitle=(
+            "Time spent in PostgreSQL COMMIT; synchronous mode includes standby WAL acknowledgement"
+        ),
+        categories=labels,
+        series=commit_latency_series,
+        y_label="Commit latency (ms)",
+        output=output_dir / "commit-latency.svg",
+        maximum=max(value for _, values in commit_latency_series for value in values) * 1.15,
+    )
     booking_latency_series = [
         (
             "Median",

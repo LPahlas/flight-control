@@ -12,7 +12,7 @@ Target a 9–10 minute talk; the live UI and failover demo are outside the
 | 5. Project 2 vs Project 3 load | 1.5 min | B | Show `grader-ab.svg` and `grader-load-p95.svg`. With seed 4340, both versions scored 1.0 on tests 3–5. Test 2 scored 0.75 for Project 2 and 0.5 for Project 3. Project 2 passed through 30/s; Project 3 passed through 20/s. At 20/s, p95 server latency was 111.7 ms vs 134.6 ms. At 30/s, Project 3 correctness fell to 62.9% and it failed. Do not claim either version passed 40/s. |
 | 6. One vs two catalog nodes | 1.5 min | B | Show `catalog-latency.svg`, `catalog-trials.svg`, and `catalog-components.svg`. Five alternating paired trials used 400 requests per run, 16 workers, 25 warm-up requests before each run, and seed 4340. Median full response was 142.7 ms with one node and 140.9 ms with two; median trial p95 was 188.4 vs 195.3 ms, and throughput was 108.5 vs 105.1 requests/s. This is mixed evidence, not a general speedup; both nodes shared one Docker host. |
 | 7. Query-plan evidence | 0.75 min | B | Show `search-comparison-one-node.explain.json` or the two-node counterpart. The route used `catalog_flights_by_origin_date`, an index scan, 8 rows, and 0.110 ms execution in the one-node sample. It confirms index use for that query, not a whole-API speedup. The instructor email uses “query plan” to mean the test/load scenario too, so show the paired benchmark setup on Slide 6. |
-| 8. Recovery results | 1.5 min | B | Show recovery charts built only from `recovery-sync-3`, `recovery-sync-4`, `recovery-async-1`, and `recovery-async-2`. Each run used 60 seconds of load and 8 workers. Recovery was 22.844–23.640 s; zero previously confirmed IDs were missing in all four. The current reports measure booking API timing, not commit-only latency; state that limitation. Async can lose an unreplicated commit despite zero loss in these trials. |
+| 8. Recovery results | 1.5 min | B | Show `commit-latency.svg`, `recovery-time.svg`, `recovery-loss.svg`, and `booking-latency.svg`. Two matched 60s/eight-worker trials per mode: median booking commit latency was 8.974 ms sync vs 6.430 ms async; median recovery was 31.078 s sync vs 32.328 s async; all four audits found zero previously confirmed IDs missing. One async run recorded one network error. Explain that async can lose an acknowledged write that had not reached the standby. |
 | 9. Takeaway and limitation | 0.5 min | A+B | The design centralizes booking correctness and partitions read-mostly catalog data. Two catalog nodes showed a small median-latency change but worse p95 and throughput on one shared host. Manual failover and small trial counts limit the resilience claim. |
 
 ## Evidence notes for both presenters
@@ -30,11 +30,15 @@ Target a 9–10 minute talk; the live UI and failover demo are outside the
   node and 58.4 ms with two. Seat-availability timing was 18.0 vs 17.8 ms.
   These are subcomponents of API time; they are not additive independent
   experiments.
-- **Failover accounting:** The four selected recovery trials each report
-  roughly 1,500 requests interrupted during the planned outage. That count is
-  distinct from the confirmed-booking-ID audit, which found zero missing
-  confirmations. The booking-latency chart shows API Server-Timing, not
-  commit-only time. Commit latency remains a paper-measurement gap.
+- **Failover accounting:** The new four-trial cohort used 60-second loads and
+  eight workers. Median booking commit/p95 was 8.974/15.826 ms sync and
+  6.430/11.736 ms async. Median recovery was 31.078 s sync and 32.328 s async.
+  All four audits found zero confirmed IDs missing. One async load had one
+  network error; planned-outage request errors are not booking loss.
+- **Commit metric:** `booking_commit_latency_ms` measures time spent in the
+  PostgreSQL COMMIT call after statements ran. It is distinct from booking API
+  response latency; sync commit timing includes waiting for standby WAL
+  acknowledgement under this configuration.
 - **Synchronous semantics:** The tested setting was
   `synchronous_commit=on`; the standby reported `sync_state=sync`. Say that
   commit acknowledgement waits for the synchronous standby's WAL flush, not
@@ -74,7 +78,7 @@ Target a 9–10 minute talk; the live UI and failover demo are outside the
 ## After the presentation
 
 - The main paper is delayed; write it yourselves after the presentation. It still
-  needs commit-only latency measurements, published sources, repository commit,
+  needs interpretation of measured commit-only latency, published sources, and the exact repository commit,
   and UI screenshot/video evidence to meet the paper rubric.
 - Each person submits their own Statement of Work Effort `.txt` assignment.
 - Ask Enoch how content from the earlier paper should be divided between the

@@ -1,0 +1,55 @@
+{
+  "searches": 946,
+  "holds": 799,
+  "bookings": 799,
+  "rejections": 8,
+  "errors": 0,
+  "search_statuses": {
+    "200": 946
+  },
+  "hold_statuses": {
+    "201": 799,
+    "409": 8
+  },
+  "booking_statuses": {
+    "201": 799
+  },
+  "error_types": {},
+  "commit_metric_endpoint": {
+    "count": 1598,
+    "attempts": 1598,
+    "failed_commits": 0,
+    "average_ms": 5.246,
+    "median_ms": 4.83,
+    "p95_ms": 7.908
+  },
+  "duration_seconds": 30,
+  "booking_commit_latency_ms": {
+    "count": 799,
+    "average": 5.238,
+    "median": 4.815,
+    "p95": 8.32,
+    "iqr": 1.526
+  },
+  "all_write_commit_latency_ms": {
+    "count": 1598,
+    "average": 5.246,
+    "median": 4.829,
+    "p95": 7.896,
+    "iqr": 1.464
+  },
+  "booking_server_timing_ms": {
+    "count": 799,
+    "average": 41.274,
+    "median": 38.0,
+    "p95": 59.53,
+    "iqr": 12.55
+  },
+  "booking_round_trip_ms": {
+    "count": 799,
+    "average": 51.233,
+    "median": 46.689,
+    "p95": 75.124,
+    "iqr": 15.37
+  }
+}

@@ -1,3 +1,4 @@
+import asyncio
 import sys
 from pathlib import Path
 
@@ -18,6 +19,117 @@ from airline.cluster_config import (  # noqa: E402
     selected_node_count,
 )
 from airline.scaling import NodeMetrics, ScalingPolicy  # noqa: E402
+from airline import db as airline_db  # noqa: E402
+from airline.api import common as airline_common  # noqa: E402
+
+
+def test_commit_latency_collector_counts_success_failure_and_reset():
+    airline_common.commit_latency_snapshot(reset=True)
+    airline_common.record_commit_latency(1.25)
+    airline_common.record_commit_latency(2.75)
+    airline_common.record_commit_latency(None)
+    snapshot = airline_common.commit_latency_snapshot()
+    assert snapshot == {
+        "durations_ms": [1.25, 2.75],
+        "attempts": 3,
+        "failures": 1,
+    }
+    assert airline_common.commit_latency_snapshot(reset=True) == snapshot
+    assert airline_common.commit_latency_snapshot() == {
+        "durations_ms": [],
+        "attempts": 0,
+        "failures": 0,
+    }
+
+
+def test_sync_startup_fails_fast_if_standby_is_not_streaming(monkeypatch):
+    calls = {"autocommit": 0, "execute": 0}
+
+    class Connection:
+        async def set_autocommit(self, _value):
+            calls["autocommit"] += 1
+
+        async def execute(self, _query):
+            calls["execute"] += 1
+
+        async def rollback(self):
+            calls["rollback"] = calls.get("rollback", 0) + 1
+
+    class ConnectionContext:
+        async def __aenter__(self):
+            return Connection()
+
+        async def __aexit__(self, *_args):
+            return False
+
+    class Pool:
+        def connection(self):
+            return ConnectionContext()
+
+    polls = {"replication": 0}
+
+    async def fake_fetch_one(_conn, query, _params=()):
+        polls["replication"] += 1
+        if "pg_stat_replication" in query:
+            return {"connected": False}
+        raise AssertionError("startup must reject before altering replication settings")
+
+    monkeypatch.setattr(airline_db, "fetch_one", fake_fetch_one)
+
+    async def run_check():
+        await airline_db.configure_replication(Pool(), "synchronous")
+
+    with pytest.raises(RuntimeError, match="not a streaming replica"):
+        asyncio.run(run_check())
+    assert polls["replication"] == 1
+    assert calls["autocommit"] == 0
+    assert calls["execute"] == 0
+    assert calls["rollback"] == 1
+
+
+def test_sync_startup_waits_for_standby_to_reach_sync(monkeypatch):
+    from types import SimpleNamespace
+
+    class Connection:
+        info = SimpleNamespace(transaction_status=SimpleNamespace(name="IDLE"))
+        async def set_autocommit(self, _value):
+            pass
+
+        async def execute(self, _query):
+            pass
+
+        async def rollback(self):
+            self.info.transaction_status.name = "IDLE"
+
+    class ConnectionContext:
+        async def __aenter__(self):
+            return Connection()
+
+        async def __aexit__(self, *_args):
+            return False
+
+    class Pool:
+        def connection(self):
+            return ConnectionContext()
+
+    polls = {"replication": 0}
+
+    async def fake_fetch_one(_conn, query, _params=()):
+        if "pg_stat_replication" in query and "sync_state = 'sync'" not in query:
+            polls["replication"] += 1
+            return {"connected": True}
+        if "pg_stat_replication" in query:
+            polls["sync"] = polls.get("sync", 0) + 1
+            return {"ready": polls["sync"] >= 2}
+        if "pg_reload_conf" in query:
+            return {"reloaded": True}
+        if "pg_settings" in query:
+            return {"setting": "FIRST 1 (booking_standby)"}
+        raise AssertionError(f"unexpected query {query}")
+
+    monkeypatch.setattr(airline_db, "fetch_one", fake_fetch_one)
+    asyncio.run(airline_db.configure_replication(Pool(), "synchronous"))
+    assert polls == {"replication": 1, "sync": 2}
 
 
 def test_cluster_settings_and_ram_limit():

@@ -107,6 +107,20 @@ def main() -> int:
         raise ValueError("load report timeout must be positive")
 
     api_url = f"http://127.0.0.1:{args.port}"
+    load_report = None
+    if args.load_report:
+        load_path = Path(args.load_report).resolve()
+        report_deadline = time.monotonic() + args.load_report_timeout
+        while not load_path.exists() and time.monotonic() < report_deadline:
+            time.sleep(0.25)
+        if not load_path.exists():
+            raise TimeoutError(f"booking-load report did not appear: {load_path}")
+        load_report = json.loads(load_path.read_text(encoding="utf-8"))
+        if int(load_report.get("bookings", 0)) < 1:
+            raise RuntimeError(
+                "booking-load report contains no confirmed booking successes; "
+                "do not trigger failover until booking traffic succeeds"
+            )
     replication = get_json(f"{api_url}/admin/cluster/replication")
     if replication["mode"] != args.mode:
         raise RuntimeError(
@@ -178,17 +192,6 @@ def main() -> int:
     after = confirmed_bookings(api_url)
     lost_ids = sorted(set(before).difference(after))
     recovery_seconds = healthy_at - timer_started
-    load_report = None
-    if args.load_report:
-        load_path = Path(args.load_report).resolve()
-        report_deadline = time.monotonic() + args.load_report_timeout
-        while not load_path.exists() and time.monotonic() < report_deadline:
-            time.sleep(0.25)
-        if not load_path.exists():
-            raise TimeoutError(
-                f"booking-load report did not appear: {load_path}"
-            )
-        load_report = json.loads(load_path.read_text(encoding="utf-8"))
     report = {
         "project": args.project,
         "api_url": api_url,
