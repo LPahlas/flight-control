@@ -90,7 +90,7 @@ uv run pytest
 The assignment asks for the same seed on Project 2 and Project 3. Run this
 command once against each version, changing the label and saving each result
 set. Tests run in order and the script saves the full JSON responses and a
-summary CSV under `results/grader`. Check each test's `score` and `gates_ok`; a passing pytest suite does not imply that the Flight Control grader tests passed. The latest Project 3 run scored 0.75 on Test 2 (passed through 30/s, failed at 40/s) and 1.0 on Tests 3–5. Test 2's 40/s timeout failure reproduced on a cleaned isolated stack, without seat-rule violations. Test 5 previously reported differing replay bodies; commit timing is now excluded from the stored idempotent response body.
+summary CSV under `results/grader`. Check each test's `score` and `gates_ok`; a passing pytest suite does not imply that the Flight Control grader tests passed. Fresh seed-4340 grader results are saved under `results/grader/project2-fresh` and `results/grader/project3-fresh`. Project 2 Tests 2–5 scored 1.0. Project 3 Test 2 scored 0.75 (passed through 30/s; failed at 40/s with timeouts); Tests 3–5 scored 1.0. The current grader graphs use these fresh result summaries.
 
 ```powershell
 uv run python airline\scripts\run_grader_suite.py --url http://localhost:8080 --seed 4340 --label project3

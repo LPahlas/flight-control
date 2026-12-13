@@ -9,27 +9,28 @@ Target a 9–10 minute talk; the live UI and failover demo are outside the
 | 2. System architecture | 1 min | A | Show `architecture.svg`. The active topology currently has three catalog nodes: 2027 is on `catalog-1`, while 2028 is read-replicated on `catalog-2` and `catalog-3`. The booking standby is a separate full copy of booking data, not a catalog shard. |
 | 3. Catalog routing | 1 min | A | Define routing as the coordinator selecting catalog node(s) for a search. First-leg reads use the travel date’s year partition; connection reads query the relevant year owner(s), including year-boundary overlap. The API/coordinator is the logical “master,” not a database node accepting all data writes. |
 | 4. API sequence and seat correctness | 1.5 min | A | Show `api-sequence.svg`. Search reads catalog rows, then checks seat availability. Holds, bookings, and cancellations use the booking primary; sorted row locks plus one transaction protect all itinerary legs. The synchronous standby acknowledges WAL flush before commit acknowledgement. It does not share live row locks. |
-| 5. Project 2 vs Project 3 load | 1.5 min | B | Show `grader-ab.svg` and `grader-load-p95.svg`. Latest full seed-4340 runs: Project 2 Test 2 passed through 40/s; Project 3 passed through 30/s, failed at 40/s (84.3% correctness, timeouts, three seat-rule violations). Full-run p95 at 20/s was 42.4 ms vs 398.2 ms; at 30/s, 43.2 vs 62.2 ms. Project 3 Tests 3–5 scored 1.0. A separate isolated Test 2 rerun scored 0.75 with no seat-rule violations; do not mix its data with the full-run chart. |
-| 6. One vs two catalog nodes | 1.5 min | B | Show `catalog-latency.svg`, `catalog-trials.svg`, and `catalog-components.svg`. Five alternating paired trials used 400 requests per run, 16 workers, 25 warm-up requests before each run, and seed 4340. Median full response was 142.7 ms with one node and 140.9 ms with two; median trial p95 was 188.4 vs 195.3 ms, and throughput was 108.5 vs 105.1 requests/s. This is mixed evidence, not a general speedup; both nodes shared one Docker host. |
+| 5. Project 2 vs Project 3 load | 1.5 min | B | Show `grader-ab.svg` and `grader-load-p95.svg`. Fresh seed-4340 runs: Project 2 Tests 2?5 scored 1.0; Test 2 passed through 40/s. Project 3 Test 2 scored 0.75, passed through 30/s, then failed at 40/s (71.6% correctness, request timeouts, no seat-rule violations); Tests 3?5 scored 1.0. Fresh p95 at 20/s was 38.4 ms vs 46.3 ms; at 30/s, 42.3 vs 59.0 ms. |
+| 6. One vs two catalog nodes | 1.5 min | B | Show `catalog-latency.svg`, `catalog-trials.svg`, and `catalog-components.svg`. Fresh five alternating paired trials used 400 requests per topology/run, 16 workers, 25 warm-ups, seed 4340. Median response was 167.8 ms (one node) vs 164.8 ms (two); aggregate p95 221.1 vs 212.3 ms; throughput 89.6 vs 90.8 requests/s. Small single-host differences do not establish general scaling benefit. |
 | 7. Query-plan evidence | 0.75 min | B | Show `search-comparison-one-node.explain.json` or the two-node counterpart. The route used `catalog_flights_by_origin_date`, an index scan, 8 rows, and 0.110 ms execution in the one-node sample. It confirms index use for that query, not a whole-API speedup. The instructor email uses “query plan” to mean the test/load scenario too, so show the paired benchmark setup on Slide 6. |
 | 8. Recovery results | 1.5 min | B | Show `commit-latency.svg`, `recovery-time.svg`, `recovery-loss.svg`, `recovery-errors.svg`, and `booking-latency.svg`. Four 60s/eight-worker trials verified new booking activity before primary shutdown. Median booking commit was 5.214 ms sync vs 5.074 ms async; median recovery was 29.016 s vs 29.812 s. All audits found zero previously confirmed IDs missing. Load clients reported 1,609–1,736 errors; use `recovery-errors.svg` and disclose the interruption cost. |
 | 9. Takeaway and limitation | 0.5 min | A+B | Recommend synchronous replication for confirmed bookings: its measured median commit cost was only 0.140 ms above async, and commits wait for standby WAL acknowledgement. Recovery medians were similar (29.016 s sync vs 29.812 s async); zero prior bookings were missing in these small trials, which does not prove async has no loss risk. Failover interrupted many requests (1,609–1,736 errors/trial), so present that availability cost plainly. |
 
 ## Evidence notes for both presenters
 
-- **Flight Control A/B:** Project 2 and Project 3 used seed 4340. Both scored
-  1.0 on Tests 3–5 in latest full runs. Project 2 Test 2 passed through 40/s; Project 3 passed through 30/s, failed at 40/s (84.3% correctness, timeouts, three seat-rule violations). An isolated rerun scored 0.75, passed through 30/s, and had no seat-rule violations; keep its data separate.
-  At 20/s p95 was 42.4 ms (Project 2) vs 398.2 ms (Project 3); at 30/s it was 43.2 vs 62.2 ms. See
+- **Flight Control A/B:** Fresh seed-4340 runs: Project 2 Tests 2 through 5
+  each scored 1.0; Test 2 passed through 40/s. Project 3 Test 2 scored 0.75,
+  passed through 30/s, then failed at 40/s (71.6% correctness and timeouts,
+  with no seat-rule violations); Tests 3 through 5 scored 1.0. Fresh p95 at
+  20/s was 38.4 ms (P2) vs 46.3 ms (P3); at 30/s, 42.3 vs 59.0 ms. See
   `grader-load-p95.svg`.
-- **Catalog comparison:** Each of five paired trials reused the same seeded
-  query mix and alternated topology order. There were 25 warm-up requests
-  before each run and 2,000 measured requests per topology in total. The
-  reported medians summarize the five per-run statistics; per-trial spread is
-  visible in `catalog-trials.svg`.
-- **Component timings:** Median catalog server timing was 62.2 ms with one
-  node and 58.4 ms with two. Seat-availability timing was 18.0 vs 17.8 ms.
-  These are subcomponents of API time; they are not additive independent
-  experiments.
+- **Catalog comparison:** Fresh five alternating pairs used 400 requests per
+  topology/run, 16 workers, 25 warm-ups, seed 4340. Median response was
+  167.779 ms (one node) vs 164.845 ms (two); aggregate p95 was 221.112 vs
+  212.260 ms; throughput was 89.638 vs 90.814 requests/s. Per-trial spread is
+  in `catalog-trials.svg`.
+- **Component timings:** Fresh median catalog timing was 72.579 ms with one
+  node vs 69.017 ms with two. Seat-availability timing was 21.361 vs 21.380 ms.
+  These are subcomponents, not independent additive measurements.
 - **Failover accounting:** The latest cohort has two 60-second/eight-worker
   trials per mode, each with live booking activity verified before shutdown.
   Median booking commit/p95 was 5.214/8.258 ms sync and

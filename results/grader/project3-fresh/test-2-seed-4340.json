@@ -1,0 +1,104 @@
+{
+  "score": 0.75,
+  "gates_ok": true,
+  "gates": [],
+  "steps": [
+    {
+      "rate": 5,
+      "travelers": 160,
+      "correct": 1.0,
+      "p95_server_ms": 40.3,
+      "passed": true
+    },
+    {
+      "rate": 10,
+      "travelers": 318,
+      "correct": 0.972,
+      "p95_server_ms": 135.4,
+      "passed": true
+    },
+    {
+      "rate": 20,
+      "travelers": 602,
+      "correct": 1.0,
+      "p95_server_ms": 46.3,
+      "passed": true
+    },
+    {
+      "rate": 30,
+      "travelers": 876,
+      "correct": 1.0,
+      "p95_server_ms": 59.0,
+      "passed": true
+    },
+    {
+      "rate": 40,
+      "travelers": 1197,
+      "correct": 0.716,
+      "p95_server_ms": 78.6,
+      "passed": false
+    }
+  ],
+  "flight_mismatches": [],
+  "summary": "highest passing step 30/s",
+  "travelers": 3153,
+  "travelers_ok": 2804,
+  "failed_because": {
+    "search answered timeout": 234,
+    "hold got no answer (timeout)": 68,
+    "booking got no answer": 46,
+    "took longer than 5 s": 1
+  },
+  "not_started": 0,
+  "ops": {
+    "book": {
+      "n": 935,
+      "codes": {
+        "201": 800,
+        "402": 89,
+        "timeout": 46
+      },
+      "p95_rtt_ms": 2004.5,
+      "p95_server_ms": 9.7
+    },
+    "cancel": {
+      "n": 69,
+      "codes": {
+        "200": 67,
+        "timeout": 2
+      },
+      "p95_rtt_ms": 1465.3,
+      "p95_server_ms": 30.0
+    },
+    "hold": {
+      "n": 1170,
+      "codes": {
+        "201": 1100,
+        "409": 2,
+        "timeout": 68
+      },
+      "p95_rtt_ms": 2020.9,
+      "p95_server_ms": 55.9
+    },
+    "replay": {
+      "n": 46,
+      "codes": {
+        "201": 42,
+        "402": 4
+      },
+      "p95_rtt_ms": 23.0,
+      "p95_server_ms": 9.4
+    },
+    "search": {
+      "n": 3153,
+      "codes": {
+        "200": 2919,
+        "timeout": 234
+      },
+      "p95_rtt_ms": 2037.1,
+      "p95_server_ms": 33.1
+    }
+  },
+  "violations": {},
+  "duration_s": 168.4
+}

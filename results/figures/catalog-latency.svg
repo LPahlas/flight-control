@@ -5,32 +5,32 @@
 <line x1="85" y1="440.0" x2="925" y2="440.0" stroke="#d7dce2"/>
 <text x="75" y="444.0" text-anchor="end" font-family="Arial" font-size="12" fill="#333">0.00</text>
 <line x1="85" y1="369.0" x2="925" y2="369.0" stroke="#d7dce2"/>
-<text x="75" y="373.0" text-anchor="end" font-family="Arial" font-size="12" fill="#333">44.91</text>
+<text x="75" y="373.0" text-anchor="end" font-family="Arial" font-size="12" fill="#333">50.86</text>
 <line x1="85" y1="298.0" x2="925" y2="298.0" stroke="#d7dce2"/>
-<text x="75" y="302.0" text-anchor="end" font-family="Arial" font-size="12" fill="#333">89.82</text>
+<text x="75" y="302.0" text-anchor="end" font-family="Arial" font-size="12" fill="#333">101.71</text>
 <line x1="85" y1="227.0" x2="925" y2="227.0" stroke="#d7dce2"/>
-<text x="75" y="231.0" text-anchor="end" font-family="Arial" font-size="12" fill="#333">134.73</text>
+<text x="75" y="231.0" text-anchor="end" font-family="Arial" font-size="12" fill="#333">152.57</text>
 <line x1="85" y1="156.0" x2="925" y2="156.0" stroke="#d7dce2"/>
-<text x="75" y="160.0" text-anchor="end" font-family="Arial" font-size="12" fill="#333">179.65</text>
+<text x="75" y="160.0" text-anchor="end" font-family="Arial" font-size="12" fill="#333">203.42</text>
 <line x1="85" y1="85.0" x2="925" y2="85.0" stroke="#d7dce2"/>
-<text x="75" y="89.0" text-anchor="end" font-family="Arial" font-size="12" fill="#333">224.56</text>
+<text x="75" y="89.0" text-anchor="end" font-family="Arial" font-size="12" fill="#333">254.28</text>
 <line x1="85" y1="85" x2="85" y2="440" stroke="#333"/>
 <line x1="85" y1="440" x2="925" y2="440" stroke="#333"/>
 <text transform="translate(22 262.5) rotate(-90)" text-anchor="middle" font-family="Arial" font-size="13">Latency (ms)</text>
 <text x="295.0" y="464" text-anchor="middle" font-family="Arial" font-size="13">One catalog node</text>
-<rect x="232.0" y="214.4" width="34.4" height="225.6" fill="#2864a5"/>
-<text x="249.2" y="209.4" text-anchor="middle" font-family="Arial" font-size="10">142.72</text>
-<rect x="274.0" y="142.2" width="34.4" height="297.8" fill="#e07a24"/>
-<text x="291.2" y="137.2" text-anchor="middle" font-family="Arial" font-size="10">188.36</text>
-<rect x="316.0" y="400.0" width="34.4" height="40.0" fill="#32804a"/>
-<text x="333.2" y="395.0" text-anchor="middle" font-family="Arial" font-size="10">25.28</text>
+<rect x="232.0" y="205.8" width="34.4" height="234.2" fill="#2864a5"/>
+<text x="249.2" y="200.8" text-anchor="middle" font-family="Arial" font-size="10">167.78</text>
+<rect x="274.0" y="131.3" width="34.4" height="308.7" fill="#e07a24"/>
+<text x="291.2" y="126.3" text-anchor="middle" font-family="Arial" font-size="10">221.11</text>
+<rect x="316.0" y="396.4" width="34.4" height="43.6" fill="#32804a"/>
+<text x="333.2" y="391.4" text-anchor="middle" font-family="Arial" font-size="10">31.19</text>
 <text x="715.0" y="464" text-anchor="middle" font-family="Arial" font-size="13">Two catalog nodes</text>
-<rect x="652.0" y="217.2" width="34.4" height="222.8" fill="#2864a5"/>
-<text x="669.2" y="212.2" text-anchor="middle" font-family="Arial" font-size="10">140.93</text>
-<rect x="694.0" y="131.3" width="34.4" height="308.7" fill="#e07a24"/>
-<text x="711.2" y="126.3" text-anchor="middle" font-family="Arial" font-size="10">195.27</text>
-<rect x="736.0" y="407.3" width="34.4" height="32.7" fill="#32804a"/>
-<text x="753.2" y="402.3" text-anchor="middle" font-family="Arial" font-size="10">20.70</text>
+<rect x="652.0" y="209.9" width="34.4" height="230.1" fill="#2864a5"/>
+<text x="669.2" y="204.9" text-anchor="middle" font-family="Arial" font-size="10">164.84</text>
+<rect x="694.0" y="143.7" width="34.4" height="296.3" fill="#e07a24"/>
+<text x="711.2" y="138.7" text-anchor="middle" font-family="Arial" font-size="10">212.26</text>
+<rect x="736.0" y="399.6" width="34.4" height="40.4" fill="#32804a"/>
+<text x="753.2" y="394.6" text-anchor="middle" font-family="Arial" font-size="10">28.96</text>
 <rect x="225.0" y="495" width="14" height="14" fill="#2864a5"/>
 <text x="245.0" y="506" font-family="Arial" font-size="12">Median</text>
 <rect x="395.0" y="495" width="14" height="14" fill="#e07a24"/>

@@ -1,0 +1,65 @@
+{
+  "score": 1.0,
+  "gates_ok": true,
+  "gates": [],
+  "timeline": {
+    "boot_before": "be70a9714efc416fbf5e5367d7292572",
+    "restart_status": 202,
+    "restart_at": 60.0,
+    "down_at": 61.3,
+    "up_at": 90.8,
+    "boot_after": "09159c6e4d1d429babc0aa6a492a4950",
+    "down_s": 29.5
+  },
+  "lost": [],
+  "after_recovery": {
+    "travelers": 434,
+    "correct": 1.0
+  },
+  "summary": "back in 31 s, 100% correct after",
+  "travelers": 904,
+  "travelers_ok": 751,
+  "failed_because": {
+    "search answered connect: RemoteProtocolError": 153
+  },
+  "not_started": 0,
+  "ops": {
+    "book": {
+      "n": 266,
+      "codes": {
+        "402": 38,
+        "201": 228
+      },
+      "p95_rtt_ms": 27.9,
+      "p95_server_ms": 18.1
+    },
+    "cancel": {
+      "n": 14,
+      "codes": {
+        "200": 13,
+        "connect": 1
+      },
+      "p95_rtt_ms": 23.5,
+      "p95_server_ms": 11.7
+    },
+    "hold": {
+      "n": 313,
+      "codes": {
+        "201": 313
+      },
+      "p95_rtt_ms": 27.2,
+      "p95_server_ms": 14.9
+    },
+    "search": {
+      "n": 904,
+      "codes": {
+        "200": 751,
+        "connect": 153
+      },
+      "p95_rtt_ms": 21.7,
+      "p95_server_ms": 7.9
+    }
+  },
+  "violations": {},
+  "duration_s": 189.2
+}
