@@ -106,9 +106,9 @@ git worktree add ..\flight-control-project2 3059620
 Set-Location ..\flight-control-project2
 docker compose up --build -d
 ```
-If project 2 fails to load up, try the above command again, potentially on a fresh terminal under Project 3's repository.
+If project 2 fails to load up, try the above command again, potentially on a fresh terminal under Project 3's repository ("flight-control").
 
-In another terminal at the current Project 3 repository, run:
+In another terminal at the current Project 3 repository ("flight-control"), run:
 
 ```powershell
 uv run python airline\scripts\run_grader_suite.py --url http://localhost:8080 --seed 4340 --label project2
