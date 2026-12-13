@@ -173,6 +173,20 @@ async def replication_status(pool: AsyncConnectionPool = Depends(get_pool)) -> d
     }
 
 
+@router.get("/admin/cluster/confirmed-booking-ids")
+async def confirmed_booking_ids(
+    pool: AsyncConnectionPool = Depends(get_pool),
+) -> dict:
+    """Return one statement-level snapshot of all confirmed booking IDs."""
+    async with pool.connection() as conn:
+        rows = await fetch_all(
+            conn,
+            "SELECT booking_id FROM bookings WHERE status = 'confirmed' ORDER BY booking_id",
+        )
+    ids = [row["booking_id"] for row in rows]
+    return {"count": len(ids), "booking_ids": ids}
+
+
 @router.get("/admin/bookings")
 async def all_bookings(
     offset: int = Query(0, ge=0),

@@ -39,17 +39,14 @@ def get_json(url: str, timeout: float = 3) -> dict:
     return body
 
 
-def confirmed_bookings(api_url: str) -> dict[str, dict]:
-    offset = 0
-    result: dict[str, dict] = {}
-    while True:
-        page = get_json(f"{api_url}/admin/bookings?offset={offset}&limit=500")
-        for booking in page["bookings"]:
-            if booking["status"] == "confirmed":
-                result[booking["booking_id"]] = booking
-        offset += len(page["bookings"])
-        if offset >= int(page["total"]) or not page["bookings"]:
-            return result
+def confirmed_bookings(api_url: str) -> set[str]:
+    snapshot = get_json(f"{api_url}/admin/cluster/confirmed-booking-ids")
+    ids = snapshot.get("booking_ids")
+    if not isinstance(ids, list):
+        raise ValueError("confirmed-booking-ids endpoint returned no booking_ids list")
+    if int(snapshot.get("count", -1)) != len(ids):
+        raise ValueError("confirmed-booking-ids endpoint returned an inconsistent count")
+    return {str(booking_id) for booking_id in ids}
 
 
 def wait_for_health(api_url: str, timeout_seconds: int) -> float:
@@ -82,6 +79,32 @@ def wait_for_new_confirmed_booking(api_url: str, baseline: int, timeout_seconds:
         "no new confirmed booking appeared during the live-load check within "
         f"{timeout_seconds} seconds; primary was not stopped"
     )
+
+
+def capture_confirmed_audit_baseline(
+    api_url: str,
+    *,
+    preflight_ids: set[str],
+    require_live_load: bool,
+    activity_timeout: int,
+) -> tuple[set[str], int | None]:
+    """Use one confirmed-ID snapshot as both the live gate and loss baseline."""
+    deadline = time.monotonic() + activity_timeout
+    while True:
+        before = confirmed_bookings(api_url)
+        new_confirmed = before.difference(preflight_ids)
+        if not require_live_load or new_confirmed:
+            return before, len(preflight_ids) + len(new_confirmed)
+        if time.monotonic() >= deadline:
+            raise TimeoutError(
+                "no new confirmed booking appeared in the audit-ID snapshot within "
+                f"{activity_timeout} seconds; primary was not stopped"
+            )
+        time.sleep(0.25)
+
+
+def missing_confirmed_ids(before: set[str], after: set[str]) -> list[str]:
+    return sorted(before.difference(after))
 
 
 def parse_args() -> argparse.Namespace:
@@ -159,16 +182,17 @@ def main() -> int:
         raise RuntimeError(
             f"a standby must be streaming with sync_state={expected_sync_state}"
         )
-    before = confirmed_bookings(api_url)
-    if not before:
+    preflight_snapshot = confirmed_bookings(api_url)
+    if not preflight_snapshot:
         raise RuntimeError(
             "no confirmed bookings exist before the drill; run a successful preflight first"
         )
-    load_activity_confirmed = None
-    if load_path is not None:
-        load_activity_confirmed = wait_for_new_confirmed_booking(
-            api_url, len(before), args.load_activity_timeout
-        )
+    before, load_activity_confirmed = capture_confirmed_audit_baseline(
+        api_url,
+        preflight_ids=preflight_snapshot,
+        require_live_load=load_path is not None,
+        activity_timeout=args.load_activity_timeout,
+    )
     failover_started = datetime.now(timezone.utc)
     timer_started = time.monotonic()
     compose(args.project, "stop", "db")
@@ -212,7 +236,7 @@ def main() -> int:
     healthy_at_utc = datetime.now(timezone.utc)
     post_failover_replication = get_json(f"{api_url}/admin/cluster/replication")
     after = confirmed_bookings(api_url)
-    lost_ids = sorted(set(before).difference(after))
+    lost_ids = missing_confirmed_ids(before, after)
     recovery_seconds = healthy_at - timer_started
     load_report = None
     if load_path is not None:

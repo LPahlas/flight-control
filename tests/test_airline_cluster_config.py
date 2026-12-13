@@ -21,6 +21,59 @@ from airline.cluster_config import (  # noqa: E402
 from airline.scaling import NodeMetrics, ScalingPolicy  # noqa: E402
 from airline import db as airline_db  # noqa: E402
 from airline.api import common as airline_common  # noqa: E402
+import importlib.util  # noqa: E402
+
+_RECOVERY_DRILL_PATH = Path(__file__).resolve().parents[1] / "airline" / "scripts" / "recovery_drill.py"
+_RECOVERY_DRILL_SPEC = importlib.util.spec_from_file_location("recovery_drill", _RECOVERY_DRILL_PATH)
+assert _RECOVERY_DRILL_SPEC and _RECOVERY_DRILL_SPEC.loader
+recovery_drill = importlib.util.module_from_spec(_RECOVERY_DRILL_SPEC)
+_RECOVERY_DRILL_SPEC.loader.exec_module(recovery_drill)
+
+
+def test_recovery_audit_snapshot_contains_live_activity_and_is_loss_baseline(monkeypatch):
+    snapshots = iter([
+        {"preflight-1", "preflight-2"},
+        {"preflight-1", "preflight-2", "load-confirmed-1"},
+    ])
+    monkeypatch.setattr(recovery_drill, "confirmed_bookings", lambda _url: next(snapshots))
+    baseline, observed = recovery_drill.capture_confirmed_audit_baseline(
+        "http://test",
+        preflight_ids={"preflight-1", "preflight-2"},
+        require_live_load=True,
+        activity_timeout=1,
+    )
+    assert baseline == {"preflight-1", "preflight-2", "load-confirmed-1"}
+    assert observed == len(baseline)
+
+
+def test_recovery_confirmed_id_endpoint_requires_consistent_snapshot(monkeypatch):
+    calls = []
+
+    def fake_get_json(url):
+        calls.append(url)
+        return {"count": 3, "booking_ids": ["b1", "b2", "b3"]}
+
+    monkeypatch.setattr(recovery_drill, "get_json", fake_get_json)
+    assert recovery_drill.confirmed_bookings("http://test") == {"b1", "b2", "b3"}
+    assert calls == ["http://test/admin/cluster/confirmed-booking-ids"]
+
+
+def test_recovery_confirmed_id_endpoint_rejects_mismatched_count(monkeypatch):
+    monkeypatch.setattr(
+        recovery_drill,
+        "get_json",
+        lambda _url: {"count": 4, "booking_ids": ["b1", "b2", "b3"]},
+    )
+    with pytest.raises(ValueError, match="inconsistent count"):
+        recovery_drill.confirmed_bookings("http://test")
+
+
+
+
+def test_recovery_lost_booking_ids_compares_full_confirmed_sets():
+    before = {"old-1", "old-2", "created-during-load"}
+    after = {"old-1", "old-2", "after-failover"}
+    assert recovery_drill.missing_confirmed_ids(before, after) == ["created-during-load"]
 
 
 def test_commit_latency_collector_counts_success_failure_and_reset():

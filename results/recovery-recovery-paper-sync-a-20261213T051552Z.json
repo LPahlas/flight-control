@@ -1,0 +1,82 @@
+{
+  "project": "recovery-paper-sync-a",
+  "api_url": "http://127.0.0.1:8121",
+  "replication_mode_before_failover": "synchronous",
+  "replication_standbys_before_failover": [
+    {
+      "application_name": "booking_standby",
+      "state": "streaming",
+      "sync_state": "sync"
+    }
+  ],
+  "replication_mode_after_failover": "asynchronous",
+  "failover_started_at": "2026-12-13T05:15:52.001393+00:00",
+  "api_healthy_at": "2026-12-13T05:16:25.450369+00:00",
+  "recovery_seconds": 33.453,
+  "confirmed_before": 549,
+  "load_activity_confirmed_total_before_failover": 548,
+  "confirmed_after": 562,
+  "lost_confirmed_booking_ids": [],
+  "lost_confirmed_bookings": 0,
+  "booking_load": {
+    "searches": 1207,
+    "holds": 636,
+    "bookings": 634,
+    "rejections": 10,
+    "errors": 1960,
+    "workers": 8,
+    "search_statuses": {
+      "200": 1191,
+      "503": 16
+    },
+    "hold_statuses": {
+      "201": 636,
+      "500": 6,
+      "409": 10
+    },
+    "booking_statuses": {
+      "201": 634,
+      "500": 2
+    },
+    "error_types": {
+      "RemoteDisconnected": 1936
+    },
+    "commit_metric_endpoint": {
+      "count": 1236,
+      "attempts": 1236,
+      "failed_commits": 0,
+      "average_ms": 4.361,
+      "median_ms": 4.07,
+      "p95_ms": 7.111
+    },
+    "duration_seconds": 60,
+    "booking_commit_latency_ms": {
+      "count": 634,
+      "average": 4.473,
+      "median": 4.136,
+      "p95": 7.486,
+      "iqr": 1.792
+    },
+    "all_write_commit_latency_ms": {
+      "count": 1270,
+      "average": 4.452,
+      "median": 4.107,
+      "p95": 7.497,
+      "iqr": 1.825
+    },
+    "booking_server_timing_ms": {
+      "count": 634,
+      "average": 79.48,
+      "median": 73.4,
+      "p95": 112.555,
+      "iqr": 21.05
+    },
+    "booking_round_trip_ms": {
+      "count": 636,
+      "average": 93.91,
+      "median": 87.658,
+      "p95": 132.001,
+      "iqr": 23.485
+    }
+  }
+}
