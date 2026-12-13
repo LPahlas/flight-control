@@ -5,38 +5,38 @@
 <line x1="85" y1="440.0" x2="925" y2="440.0" stroke="#d7dce2"/>
 <text x="75" y="444.0" text-anchor="end" font-family="Arial" font-size="12" fill="#333">0.00</text>
 <line x1="85" y1="369.0" x2="925" y2="369.0" stroke="#d7dce2"/>
-<text x="75" y="373.0" text-anchor="end" font-family="Arial" font-size="12" fill="#333">1.99</text>
+<text x="75" y="373.0" text-anchor="end" font-family="Arial" font-size="12" fill="#333">4.25</text>
 <line x1="85" y1="298.0" x2="925" y2="298.0" stroke="#d7dce2"/>
-<text x="75" y="302.0" text-anchor="end" font-family="Arial" font-size="12" fill="#333">3.98</text>
+<text x="75" y="302.0" text-anchor="end" font-family="Arial" font-size="12" fill="#333">8.49</text>
 <line x1="85" y1="227.0" x2="925" y2="227.0" stroke="#d7dce2"/>
-<text x="75" y="231.0" text-anchor="end" font-family="Arial" font-size="12" fill="#333">5.98</text>
+<text x="75" y="231.0" text-anchor="end" font-family="Arial" font-size="12" fill="#333">12.74</text>
 <line x1="85" y1="156.0" x2="925" y2="156.0" stroke="#d7dce2"/>
-<text x="75" y="160.0" text-anchor="end" font-family="Arial" font-size="12" fill="#333">7.97</text>
+<text x="75" y="160.0" text-anchor="end" font-family="Arial" font-size="12" fill="#333">16.99</text>
 <line x1="85" y1="85.0" x2="925" y2="85.0" stroke="#d7dce2"/>
-<text x="75" y="89.0" text-anchor="end" font-family="Arial" font-size="12" fill="#333">9.96</text>
+<text x="75" y="89.0" text-anchor="end" font-family="Arial" font-size="12" fill="#333">21.24</text>
 <line x1="85" y1="85" x2="85" y2="440" stroke="#333"/>
 <line x1="85" y1="440" x2="925" y2="440" stroke="#333"/>
 <text transform="translate(22 262.5) rotate(-90)" text-anchor="middle" font-family="Arial" font-size="13">Commit latency (ms)</text>
 <text x="190.0" y="464" text-anchor="middle" font-family="Arial" font-size="13">sync 1</text>
-<rect x="148.0" y="255.6" width="34.4" height="184.4" fill="#2864a5"/>
-<text x="165.2" y="250.6" text-anchor="middle" font-family="Arial" font-size="10">5.17</text>
-<rect x="190.0" y="160.1" width="34.4" height="279.9" fill="#e07a24"/>
-<text x="207.2" y="155.1" text-anchor="middle" font-family="Arial" font-size="10">7.85</text>
+<rect x="148.0" y="264.7" width="34.4" height="175.3" fill="#2864a5"/>
+<text x="165.2" y="259.7" text-anchor="middle" font-family="Arial" font-size="10">10.49</text>
+<rect x="190.0" y="131.3" width="34.4" height="308.7" fill="#e07a24"/>
+<text x="207.2" y="126.3" text-anchor="middle" font-family="Arial" font-size="10">18.47</text>
 <text x="400.0" y="464" text-anchor="middle" font-family="Arial" font-size="13">sync 2</text>
-<rect x="358.0" y="252.8" width="34.4" height="187.2" fill="#2864a5"/>
-<text x="375.2" y="247.8" text-anchor="middle" font-family="Arial" font-size="10">5.25</text>
-<rect x="400.0" y="131.3" width="34.4" height="308.7" fill="#e07a24"/>
-<text x="417.2" y="126.3" text-anchor="middle" font-family="Arial" font-size="10">8.66</text>
+<rect x="358.0" y="315.3" width="34.4" height="124.7" fill="#2864a5"/>
+<text x="375.2" y="310.3" text-anchor="middle" font-family="Arial" font-size="10">7.46</text>
+<rect x="400.0" y="219.6" width="34.4" height="220.4" fill="#e07a24"/>
+<text x="417.2" y="214.6" text-anchor="middle" font-family="Arial" font-size="10">13.18</text>
 <text x="610.0" y="464" text-anchor="middle" font-family="Arial" font-size="13">async 1</text>
-<rect x="568.0" y="263.4" width="34.4" height="176.6" fill="#2864a5"/>
-<text x="585.2" y="258.4" text-anchor="middle" font-family="Arial" font-size="10">4.96</text>
-<rect x="610.0" y="159.8" width="34.4" height="280.2" fill="#e07a24"/>
-<text x="627.2" y="154.8" text-anchor="middle" font-family="Arial" font-size="10">7.86</text>
+<rect x="568.0" y="334.2" width="34.4" height="105.8" fill="#2864a5"/>
+<text x="585.2" y="329.2" text-anchor="middle" font-family="Arial" font-size="10">6.33</text>
+<rect x="610.0" y="241.6" width="34.4" height="198.4" fill="#e07a24"/>
+<text x="627.2" y="236.6" text-anchor="middle" font-family="Arial" font-size="10">11.87</text>
 <text x="820.0" y="464" text-anchor="middle" font-family="Arial" font-size="13">async 2</text>
-<rect x="778.0" y="254.9" width="34.4" height="185.1" fill="#2864a5"/>
-<text x="795.2" y="249.9" text-anchor="middle" font-family="Arial" font-size="10">5.19</text>
-<rect x="820.0" y="144.4" width="34.4" height="295.6" fill="#e07a24"/>
-<text x="837.2" y="139.4" text-anchor="middle" font-family="Arial" font-size="10">8.29</text>
+<rect x="778.0" y="330.8" width="34.4" height="109.2" fill="#2864a5"/>
+<text x="795.2" y="325.8" text-anchor="middle" font-family="Arial" font-size="10">6.53</text>
+<rect x="820.0" y="246.0" width="34.4" height="194.0" fill="#e07a24"/>
+<text x="837.2" y="241.0" text-anchor="middle" font-family="Arial" font-size="10">11.60</text>
 <rect x="310.0" y="495" width="14" height="14" fill="#2864a5"/>
 <text x="330.0" y="506" font-family="Arial" font-size="12">Median</text>
 <rect x="480.0" y="495" width="14" height="14" fill="#e07a24"/>

@@ -5,30 +5,30 @@
 <line x1="85" y1="440.0" x2="925" y2="440.0" stroke="#d7dce2"/>
 <text x="75" y="444.0" text-anchor="end" font-family="Arial" font-size="12" fill="#333">0.00</text>
 <line x1="85" y1="369.0" x2="925" y2="369.0" stroke="#d7dce2"/>
-<text x="75" y="373.0" text-anchor="end" font-family="Arial" font-size="12" fill="#333">399.28</text>
+<text x="75" y="373.0" text-anchor="end" font-family="Arial" font-size="12" fill="#333">0.23</text>
 <line x1="85" y1="298.0" x2="925" y2="298.0" stroke="#d7dce2"/>
-<text x="75" y="302.0" text-anchor="end" font-family="Arial" font-size="12" fill="#333">798.56</text>
+<text x="75" y="302.0" text-anchor="end" font-family="Arial" font-size="12" fill="#333">0.46</text>
 <line x1="85" y1="227.0" x2="925" y2="227.0" stroke="#d7dce2"/>
-<text x="75" y="231.0" text-anchor="end" font-family="Arial" font-size="12" fill="#333">1197.84</text>
+<text x="75" y="231.0" text-anchor="end" font-family="Arial" font-size="12" fill="#333">0.69</text>
 <line x1="85" y1="156.0" x2="925" y2="156.0" stroke="#d7dce2"/>
-<text x="75" y="160.0" text-anchor="end" font-family="Arial" font-size="12" fill="#333">1597.12</text>
+<text x="75" y="160.0" text-anchor="end" font-family="Arial" font-size="12" fill="#333">0.92</text>
 <line x1="85" y1="85.0" x2="925" y2="85.0" stroke="#d7dce2"/>
-<text x="75" y="89.0" text-anchor="end" font-family="Arial" font-size="12" fill="#333">1996.40</text>
+<text x="75" y="89.0" text-anchor="end" font-family="Arial" font-size="12" fill="#333">1.15</text>
 <line x1="85" y1="85" x2="85" y2="440" stroke="#333"/>
 <line x1="85" y1="440" x2="925" y2="440" stroke="#333"/>
 <text transform="translate(22 262.5) rotate(-90)" text-anchor="middle" font-family="Arial" font-size="13">Request error count</text>
 <text x="190.0" y="464" text-anchor="middle" font-family="Arial" font-size="13">sync 1</text>
-<rect x="169.0" y="143.6" width="34.4" height="296.4" fill="#2864a5"/>
-<text x="186.2" y="138.6" text-anchor="middle" font-family="Arial" font-size="10">1667.00</text>
+<rect x="169.0" y="440.0" width="34.4" height="0.0" fill="#2864a5"/>
+<text x="186.2" y="434.0" text-anchor="middle" font-family="Arial" font-size="10">0</text>
 <text x="400.0" y="464" text-anchor="middle" font-family="Arial" font-size="13">sync 2</text>
-<rect x="379.0" y="153.9" width="34.4" height="286.1" fill="#2864a5"/>
-<text x="396.2" y="148.9" text-anchor="middle" font-family="Arial" font-size="10">1609.00</text>
+<rect x="379.0" y="440.0" width="34.4" height="0.0" fill="#2864a5"/>
+<text x="396.2" y="434.0" text-anchor="middle" font-family="Arial" font-size="10">0</text>
 <text x="610.0" y="464" text-anchor="middle" font-family="Arial" font-size="13">async 1</text>
-<rect x="589.0" y="144.8" width="34.4" height="295.2" fill="#2864a5"/>
-<text x="606.2" y="139.8" text-anchor="middle" font-family="Arial" font-size="10">1660.00</text>
+<rect x="589.0" y="131.3" width="34.4" height="308.7" fill="#2864a5"/>
+<text x="606.2" y="126.3" text-anchor="middle" font-family="Arial" font-size="10">1.00</text>
 <text x="820.0" y="464" text-anchor="middle" font-family="Arial" font-size="13">async 2</text>
-<rect x="799.0" y="131.3" width="34.4" height="308.7" fill="#2864a5"/>
-<text x="816.2" y="126.3" text-anchor="middle" font-family="Arial" font-size="10">1736.00</text>
+<rect x="799.0" y="440.0" width="34.4" height="0.0" fill="#2864a5"/>
+<text x="816.2" y="434.0" text-anchor="middle" font-family="Arial" font-size="10">0</text>
 <rect x="395.0" y="495" width="14" height="14" fill="#2864a5"/>
 <text x="415.0" y="506" font-family="Arial" font-size="12">Load errors</text>
 </svg>
