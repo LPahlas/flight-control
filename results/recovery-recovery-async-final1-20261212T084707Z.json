@@ -1,77 +1,80 @@
 {
-  "project": "recovery-async-final1",
-  "api_url": "http://127.0.0.1:8096",
-  "replication_mode_before_failover": "asynchronous",
-  "replication_standbys_before_failover": [
-    {
-      "application_name": "booking_standby",
-      "state": "streaming",
-      "sync_state": "async"
-    }
-  ],
-  "replication_mode_after_failover": "asynchronous",
-  "failover_started_at": "2026-12-12T08:47:07.253249+00:00",
-  "api_healthy_at": "2026-12-12T08:47:38.818658+00:00",
-  "recovery_seconds": 31.563,
-  "confirmed_before": 1391,
-  "confirmed_after": 1391,
-  "lost_confirmed_booking_ids": [],
-  "lost_confirmed_bookings": 0,
-  "booking_load": {
-    "searches": 2636,
-    "holds": 878,
-    "bookings": 877,
-    "rejections": 9,
-    "errors": 1,
-    "search_statuses": {
-      "200": 2636
-    },
-    "hold_statuses": {
-      "201": 878,
-      "409": 9
-    },
-    "booking_statuses": {
-      "201": 877
-    },
-    "error_types": {
-      "URLError": 1
-    },
-    "commit_metric_endpoint": {
-      "count": 1755,
-      "attempts": 1755,
-      "failed_commits": 0,
-      "average_ms": 7.157,
-      "median_ms": 6.173,
-      "p95_ms": 11.298
-    },
-    "duration_seconds": 60,
-    "booking_commit_latency_ms": {
-      "count": 877,
-      "average": 7.649,
-      "median": 6.327,
-      "p95": 11.869,
-      "iqr": 2.82
-    },
-    "all_write_commit_latency_ms": {
-      "count": 1755,
-      "average": 7.157,
-      "median": 6.173,
-      "p95": 11.272,
-      "iqr": 2.585
-    },
-    "booking_server_timing_ms": {
-      "count": 877,
-      "average": 96.335,
-      "median": 89.9,
-      "p95": 139.96,
-      "iqr": 30.0
-    },
-    "booking_round_trip_ms": {
-      "count": 877,
-      "average": 112.443,
-      "median": 105.557,
-      "p95": 160.991,
-      "iqr": 31.643
-    }
-  }
+    "project":  "recovery-async-final1",
+    "api_url":  "http://127.0.0.1:8096",
+    "replication_mode_before_failover":  "asynchronous",
+    "replication_standbys_before_failover":  [
+                                                 {
+                                                     "application_name":  "booking_standby",
+                                                     "state":  "streaming",
+                                                     "sync_state":  "async"
+                                                 }
+                                             ],
+    "replication_mode_after_failover":  "asynchronous",
+    "failover_started_at":  "2026-12-12T08:47:07.253249+00:00",
+    "api_healthy_at":  "2026-12-12T08:47:38.818658+00:00",
+    "recovery_seconds":  31.563,
+    "confirmed_before":  1391,
+    "confirmed_after":  1391,
+    "lost_confirmed_booking_ids":  [
+
+                                   ],
+    "lost_confirmed_bookings":  0,
+    "booking_load":  {
+                         "searches":  2636,
+                         "holds":  878,
+                         "bookings":  877,
+                         "rejections":  9,
+                         "errors":  1,
+                         "search_statuses":  {
+                                                 "200":  2636
+                                             },
+                         "hold_statuses":  {
+                                               "201":  878,
+                                               "409":  9
+                                           },
+                         "booking_statuses":  {
+                                                  "201":  877
+                                              },
+                         "error_types":  {
+                                             "URLError":  1
+                                         },
+                         "commit_metric_endpoint":  {
+                                                        "count":  1755,
+                                                        "attempts":  1755,
+                                                        "failed_commits":  0,
+                                                        "average_ms":  7.157,
+                                                        "median_ms":  6.173,
+                                                        "p95_ms":  11.298
+                                                    },
+                         "duration_seconds":  60,
+                         "booking_commit_latency_ms":  {
+                                                           "count":  877,
+                                                           "average":  7.649,
+                                                           "median":  6.327,
+                                                           "p95":  11.869,
+                                                           "iqr":  2.82
+                                                       },
+                         "all_write_commit_latency_ms":  {
+                                                             "count":  1755,
+                                                             "average":  7.157,
+                                                             "median":  6.173,
+                                                             "p95":  11.272,
+                                                             "iqr":  2.585
+                                                         },
+                         "booking_server_timing_ms":  {
+                                                          "count":  877,
+                                                          "average":  96.335,
+                                                          "median":  89.9,
+                                                          "p95":  139.96,
+                                                          "iqr":  30.0
+                                                      },
+                         "booking_round_trip_ms":  {
+                                                       "count":  877,
+                                                       "average":  112.443,
+                                                       "median":  105.557,
+                                                       "p95":  160.991,
+                                                       "iqr":  31.643
+                                                   },
+                         "workers":  8
+                     }
 }

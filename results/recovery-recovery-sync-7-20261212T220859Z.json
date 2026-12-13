@@ -1,0 +1,75 @@
+{
+  "project": "recovery-sync-7",
+  "api_url": "http://127.0.0.1:8087",
+  "replication_mode_before_failover": "synchronous",
+  "replication_standbys_before_failover": [
+    {
+      "application_name": "booking_standby",
+      "state": "streaming",
+      "sync_state": "sync"
+    }
+  ],
+  "replication_mode_after_failover": "asynchronous",
+  "failover_started_at": "2026-12-12T22:08:59.274348+00:00",
+  "api_healthy_at": "2026-12-12T22:09:30.632222+00:00",
+  "recovery_seconds": 31.359,
+  "confirmed_before": 1392,
+  "confirmed_after": 1392,
+  "lost_confirmed_booking_ids": [],
+  "lost_confirmed_bookings": 0,
+  "booking_load": {
+    "searches": 20663,
+    "holds": 428,
+    "bookings": 428,
+    "rejections": 6,
+    "errors": 0,
+    "search_statuses": {
+      "200": 20663
+    },
+    "hold_statuses": {
+      "201": 428,
+      "409": 6
+    },
+    "booking_statuses": {
+      "201": 428
+    },
+    "error_types": {},
+    "commit_metric_endpoint": {
+      "count": 856,
+      "attempts": 856,
+      "failed_commits": 0,
+      "average_ms": 7.508,
+      "median_ms": 6.726,
+      "p95_ms": 13.194
+    },
+    "duration_seconds": 300,
+    "booking_commit_latency_ms": {
+      "count": 428,
+      "average": 7.598,
+      "median": 6.747,
+      "p95": 13.442,
+      "iqr": 2.87
+    },
+    "all_write_commit_latency_ms": {
+      "count": 856,
+      "average": 7.508,
+      "median": 6.726,
+      "p95": 13.162,
+      "iqr": 2.996
+    },
+    "booking_server_timing_ms": {
+      "count": 428,
+      "average": 98.922,
+      "median": 90.85,
+      "p95": 169.925,
+      "iqr": 43.675
+    },
+    "booking_round_trip_ms": {
+      "count": 428,
+      "average": 115.567,
+      "median": 105.572,
+      "p95": 193.471,
+      "iqr": 49.317
+    }
+  }
+}

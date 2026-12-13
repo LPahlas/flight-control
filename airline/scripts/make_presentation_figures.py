@@ -302,7 +302,10 @@ def main() -> int:
             load = item.get("booking_load") or {}
             if (
                 int(load.get("duration_seconds", 0)) == 60
+                and int(load.get("workers", 0)) == 8
                 and int(load.get("bookings", 0)) >= 500
+                and int(load.get("errors", 0)) <= 1
+                and int(load.get("all_write_commit_latency_ms", {}).get("count", 0)) > 0
             ):
                 recovery_paths.append(path)
     if not recovery_paths:
@@ -322,8 +325,9 @@ def main() -> int:
     if recovery_modes.count("synchronous") < 2 or recovery_modes.count("asynchronous") < 2:
         raise ValueError("include at least two synchronous and two asynchronous recovery reports")
     durations = {int((item.get("booking_load") or {}).get("duration_seconds", 0)) for item in recovery_data}
-    if len(durations) != 1:
-        raise ValueError("recovery reports must use the same booking-load duration")
+    workers = {int((item.get("booking_load") or {}).get("workers", 0)) for item in recovery_data}
+    if len(durations) != 1 or len(workers) != 1 or 0 in workers:
+        raise ValueError("recovery reports must use the same recorded load duration and worker count")
     mode_indices = {"synchronous": 0, "asynchronous": 0}
     labels = []
     for item in recovery_data:
@@ -338,6 +342,10 @@ def main() -> int:
     lost_bookings = [
         float(item["lost_confirmed_bookings"]) for item in recovery_data
     ]
+    load_errors = [
+        float((item.get("booking_load") or {}).get("errors", 0))
+        for item in recovery_data
+    ]
     chart_svg(
         title="Booking failover recovery time",
         subtitle="Time from primary stop until the API is healthy on the promoted standby",
@@ -346,6 +354,17 @@ def main() -> int:
         y_label="Seconds",
         output=output_dir / "recovery-time.svg",
         maximum=max(recovery_seconds) * 1.15,
+    )
+    chart_svg(
+        title="Booking-load client errors during failover trials",
+        subtitle=(
+            "Client-reported errors during the measured load, including requests interrupted around promotion"
+        ),
+        categories=labels,
+        series=[("Load errors", load_errors)],
+        y_label="Request error count",
+        output=output_dir / "recovery-errors.svg",
+        maximum=max(1, max(load_errors) * 1.15),
     )
     chart_svg(
         title="Confirmed bookings missing after failover",

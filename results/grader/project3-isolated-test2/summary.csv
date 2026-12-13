@@ -1,0 +1,2 @@
+label,seed,test,score,gates_ok,summary,result_file
+project3-isolated-test2,4340,2,0.75,True,highest passing step 30/s,results\grader\project3-isolated-test2\test-2-seed-4340.json

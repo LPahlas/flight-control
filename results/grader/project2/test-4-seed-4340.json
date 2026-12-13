@@ -3,63 +3,62 @@
   "gates_ok": true,
   "gates": [],
   "timeline": {
-    "boot_before": "e39edb8edd914d7584f01ccae44804fc",
+    "boot_before": "9cc7601dbb99464792a9ee032fb8551c",
     "restart_status": 202,
     "restart_at": 60.0,
-    "down_at": 61.3,
-    "up_at": 90.4,
-    "boot_after": "bc042798e29d4a08a05691da2464939c",
-    "down_s": 29.1
+    "down_at": 61.8,
+    "up_at": 91.0,
+    "boot_after": "07205cefd87b4058890f89e1b761c590",
+    "down_s": 29.2
   },
   "lost": [],
   "after_recovery": {
-    "travelers": 427,
+    "travelers": 428,
     "correct": 1.0
   },
-  "summary": "back in 30 s, 100% correct after",
-  "travelers": 908,
-  "travelers_ok": 758,
+  "summary": "back in 31 s, 100% correct after",
+  "travelers": 902,
+  "travelers_ok": 750,
   "failed_because": {
-    "search answered connect: RemoteProtocolError": 150
+    "search answered connect: RemoteProtocolError": 152
   },
   "not_started": 0,
   "ops": {
     "book": {
-      "n": 268,
+      "n": 269,
       "codes": {
-        "402": 35,
-        "201": 233
+        "402": 28,
+        "201": 241
       },
-      "p95_rtt_ms": 22.4,
-      "p95_server_ms": 14.0
+      "p95_rtt_ms": 43.8,
+      "p95_server_ms": 26.8
     },
     "cancel": {
-      "n": 14,
+      "n": 11,
       "codes": {
-        "200": 13,
-        "connect": 1
+        "200": 11
       },
-      "p95_rtt_ms": 281.8,
-      "p95_server_ms": 9.6
+      "p95_rtt_ms": 25.2,
+      "p95_server_ms": 12.7
     },
     "hold": {
-      "n": 315,
+      "n": 311,
       "codes": {
-        "201": 315
+        "201": 311
       },
-      "p95_rtt_ms": 21.6,
-      "p95_server_ms": 11.9
+      "p95_rtt_ms": 36.9,
+      "p95_server_ms": 21.0
     },
     "search": {
-      "n": 908,
+      "n": 902,
       "codes": {
-        "200": 758,
-        "connect": 150
+        "200": 750,
+        "connect": 152
       },
-      "p95_rtt_ms": 276.4,
-      "p95_server_ms": 7.5
+      "p95_rtt_ms": 275.7,
+      "p95_server_ms": 10.8
     }
   },
   "violations": {},
-  "duration_s": 199.8
+  "duration_s": 185.7
 }

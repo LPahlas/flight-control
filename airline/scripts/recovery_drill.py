@@ -67,6 +67,23 @@ def wait_for_health(api_url: str, timeout_seconds: int) -> float:
     )
 
 
+def wait_for_new_confirmed_booking(api_url: str, baseline: int, timeout_seconds: int) -> int:
+    deadline = time.monotonic() + timeout_seconds
+    while time.monotonic() < deadline:
+        try:
+            stats = get_json(f"{api_url}/admin/stats")
+            current = int(stats["bookings_confirmed"])
+            if current > baseline:
+                return current
+        except (HTTPError, URLError, TimeoutError, OSError, KeyError, ValueError):
+            pass
+        time.sleep(0.25)
+    raise TimeoutError(
+        "no new confirmed booking appeared during the live-load check within "
+        f"{timeout_seconds} seconds; primary was not stopped"
+    )
+
+
 def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser(
         description="Promote a booking standby and measure recovery and booking loss."
@@ -91,8 +108,14 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument(
         "--load-report-timeout",
         type=int,
-        default=240,
-        help="seconds to wait for the background booking-load report",
+        default=300,
+        help="seconds to wait for the background booking-load report after recovery",
+    )
+    parser.add_argument(
+        "--load-activity-timeout",
+        type=int,
+        default=30,
+        help="seconds to wait for a new confirmed booking before stopping the primary",
     )
     return parser.parse_args()
 
@@ -105,22 +128,16 @@ def main() -> int:
         raise ValueError("timeout must be positive")
     if args.load_report_timeout < 1:
         raise ValueError("load report timeout must be positive")
+    if args.load_activity_timeout < 1:
+        raise ValueError("load activity timeout must be positive")
 
     api_url = f"http://127.0.0.1:{args.port}"
-    load_report = None
-    if args.load_report:
-        load_path = Path(args.load_report).resolve()
-        report_deadline = time.monotonic() + args.load_report_timeout
-        while not load_path.exists() and time.monotonic() < report_deadline:
-            time.sleep(0.25)
-        if not load_path.exists():
-            raise TimeoutError(f"booking-load report did not appear: {load_path}")
-        load_report = json.loads(load_path.read_text(encoding="utf-8"))
-        if int(load_report.get("bookings", 0)) < 1:
-            raise RuntimeError(
-                "booking-load report contains no confirmed booking successes; "
-                "do not trigger failover until booking traffic succeeds"
-            )
+    load_path = Path(args.load_report).resolve() if args.load_report else None
+    if load_path is not None and load_path.exists():
+        raise RuntimeError(
+            f"load report already exists: {load_path}. Start a fresh booking_load.py "
+            "run and launch this drill before that run ends."
+        )
     replication = get_json(f"{api_url}/admin/cluster/replication")
     if replication["mode"] != args.mode:
         raise RuntimeError(
@@ -145,7 +162,12 @@ def main() -> int:
     before = confirmed_bookings(api_url)
     if not before:
         raise RuntimeError(
-            "no confirmed bookings exist before the drill; run booking_load.py first"
+            "no confirmed bookings exist before the drill; run a successful preflight first"
+        )
+    load_activity_confirmed = None
+    if load_path is not None:
+        load_activity_confirmed = wait_for_new_confirmed_booking(
+            api_url, len(before), args.load_activity_timeout
         )
     failover_started = datetime.now(timezone.utc)
     timer_started = time.monotonic()
@@ -192,6 +214,19 @@ def main() -> int:
     after = confirmed_bookings(api_url)
     lost_ids = sorted(set(before).difference(after))
     recovery_seconds = healthy_at - timer_started
+    load_report = None
+    if load_path is not None:
+        report_deadline = time.monotonic() + args.load_report_timeout
+        while not load_path.exists() and time.monotonic() < report_deadline:
+            time.sleep(0.25)
+        if not load_path.exists():
+            raise TimeoutError(f"booking-load report did not appear: {load_path}")
+        load_report = json.loads(load_path.read_text(encoding="utf-8"))
+        if int(load_report.get("bookings", 0)) < 1:
+            raise RuntimeError(
+                "booking-load report contains no confirmed booking successes; "
+                "this trial is invalid"
+            )
     report = {
         "project": args.project,
         "api_url": api_url,
@@ -202,6 +237,7 @@ def main() -> int:
         "api_healthy_at": healthy_at_utc.isoformat(),
         "recovery_seconds": round(recovery_seconds, 3),
         "confirmed_before": len(before),
+        "load_activity_confirmed_total_before_failover": load_activity_confirmed,
         "confirmed_after": len(after),
         "lost_confirmed_booking_ids": lost_ids,
         "lost_confirmed_bookings": len(lost_ids),

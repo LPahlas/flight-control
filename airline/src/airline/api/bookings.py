@@ -195,9 +195,8 @@ async def create_booking(
                 conn, request.idempotency_key, status_code, response_body
             )
 
-    if commit_durations_ms and status_code in (200, 201):
-        response_body = dict(response_body)
-        response_body["commit_latency_ms"] = round(commit_durations_ms[-1], 3)
+    # Keep the persisted idempotent response consistent across retries.
+    # Commit timing is carried in Server-Timing instead of the replayable body.
     response = _json_response(status_code, response_body)
     if commit_durations_ms:
         response.headers["Server-Timing"] = f"commit;dur={commit_durations_ms[-1]:.3f}"

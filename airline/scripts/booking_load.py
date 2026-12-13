@@ -238,6 +238,7 @@ def main() -> int:
 
     summary = {
         **counts,
+        "workers": args.workers,
         "search_statuses": search_statuses,
         "hold_statuses": hold_statuses,
         "booking_statuses": booking_statuses,
