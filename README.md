@@ -96,6 +96,7 @@ summary CSV under `results/grader`. Check each test's `score` and `gates_ok`; a 
 uv run python airline\scripts\run_grader_suite.py --url http://localhost:8080 --seed 4340 --label project3
 ```
 
+Stop the Project 3 container before running Project 2 and its measurements.
 For the Project 2 baseline, the last pre-Project-3 commit is `3059620`. From
 this repository root, create a separate worktree and start its airline:
 
