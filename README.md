@@ -34,7 +34,8 @@ this directory. If you cloned the repository somewhere else, replace
 `$HOME\Documents\flight-control` in the commands below with your clone's
 location.
 
-## 3. Start the airline and database
+## 3. Open Docker, Start the airline and database
+Open up Docker Desktop. There you will see the airline container, and later its standby counterparts reside there.
 
 Keep the first PowerShell terminal open. From the repository root, start the
 services:
@@ -96,16 +97,18 @@ summary CSV under `results/grader`. Check each test's `score` and `gates_ok`; a 
 uv run python airline\scripts\run_grader_suite.py --url http://localhost:8080 --seed 4340 --label project3
 ```
 
+Stop the Project 3 container in Docker, using the square next to the container, before running Project 2 and its measurements.
 For the Project 2 baseline, the last pre-Project-3 commit is `3059620`. From
-this repository root, create a separate worktree and start its airline:
+this (Project 3's) repository root, create a separate worktree and start its airline with this command:
 
 ```powershell
 git worktree add ..\flight-control-project2 3059620
 Set-Location ..\flight-control-project2
 docker compose up --build -d
 ```
+If project 2 fails to load up, try the above command again, potentially on a fresh terminal under Project 3's repository ("flight-control").
 
-In another terminal at the current Project 3 repository, run:
+In another terminal at the current Project 3 repository ("flight-control"), run:
 
 ```powershell
 uv run python airline\scripts\run_grader_suite.py --url http://localhost:8080 --seed 4340 --label project2
@@ -113,7 +116,13 @@ uv run python airline\scripts\run_grader_suite.py --url http://localhost:8080 --
 
 Then stop the Project 2 containers with `docker compose down` from its
 worktree, return to this repository, start Project 3, and run the first
-command with `--label project3`. Tests 2–5 clear the airline's holds and
+command with `--label project3`.
+```powershell
+Set-Location "$HOME\Documents\flight-control"
+docker compose up --build
+uv run python airline\scripts\run_grader_suite.py --url http://localhost:8080 --seed 4340 --label project3
+```
+Tests 2–5 clear the airline's holds and
 bookings before running. Use a development database whose data can be reset.
 Test 4 restarts the airline; Docker Compose starts it again automatically.
 Keep the seed, test list, and API port the same for both runs.
@@ -126,7 +135,17 @@ the extra nodes hold read replicas of a year so searches can be spread across
 them. Keep `catalog.mode = "two_nodes"` while comparing; the benchmark changes
 the active topology through the admin rebalance endpoint and restores two
 nodes when it finishes.
+In [Cluster.toml](Cluster.toml), ensure mode = "two_nodes" under catalog. 
+If it wasn't configured that way, make the change and restart the container.
+```powershell
+docker compose down
+```
+```powershell
+docker compose up --build
+```
 
+
+Then, compare 1 versus 2 catalog nodes:
 ```powershell
 uv run python airline\scripts\benchmark_search.py --url http://127.0.0.1:8080 --requests 400 --workers 16 --seed 4340 --warmup-requests 25 --compare-trials 5 --output results\search-comparison.csv --explain
 ```
@@ -390,7 +409,7 @@ docker compose down
 To intentionally delete the database and all its saved data as well, run
 `docker compose down --volumes` instead.
 
-For the API contract and more information about the reference airline, see
+For the API contract and more information about the reference airline, see 
 [CONTRACT.md](CONTRACT.md), [airline/README.md](airline/README.md),
 [DATA_FLOW_DIAGRAM.md](DATA_FLOW_DIAGRAM.md), and
 [PRESENTATION_OUTLINE.md](PRESENTATION_OUTLINE.md).
