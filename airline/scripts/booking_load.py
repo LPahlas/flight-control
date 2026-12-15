@@ -93,7 +93,7 @@ def parse_args() -> argparse.Namespace:
     )
     parser.add_argument("--url", default="http://127.0.0.1:8080")
     parser.add_argument("--duration", type=int, default=180)
-    parser.add_argument("--workers", type=int, default=8)
+    parser.add_argument("--workers", type=int, default=32)
     parser.add_argument("--output", default=None)
     return parser.parse_args()
 

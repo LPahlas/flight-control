@@ -162,25 +162,83 @@ catalog node. Press **Ctrl+C** to stop the controller.
 
 ## 9. Measure booking failover
 
-Use a **new Compose project name and free port for each trial**. After a standby
-is promoted, its volume is a primary and must not be reused as a standby. The
-startup guard checks that a synchronous standby is connected, applies the
-requested replication mode before accepting traffic, and fails with an
-explanation if the standby cannot reach the required state.
+Each failover trial must use a **new Compose project name and a free host port**.
+After a standby is promoted, its volume is a primary and must not be reused as
+a standby. Use a separate project for every trial. Do not remove volumes until
+you are certain you no longer need the trial data.
 
-For the sync/async comparison, use identical 60-second, eight-worker measured
-loads, the same machine, and the same failure timing. Run two trials per mode.
-The preflight is a separate short run and is not included in the measured data.
+### Configure a trial once
 
-### Start one trial
-
-This synchronous example uses a fresh project name and port. Use different,
-unused values for every additional trial:
+In the PowerShell terminal at the repository root, set the result number and
+base port here. These are the only two values you need to change when choosing
+a different result-number suffix or moving the trial to another port:
 
 ```powershell
-$env:AIRLINE_PORT = "8098"
-$env:AIRLINE_REPLICATION_MODE = "synchronous"
-docker compose --project-name recovery-sync-final4 up --pull always --build -d
+$resultNumber = 4
+$basePort = 8098
+```
+
+Set the trial identity and replication mode. The example below is the first
+synchronous trial. The port is calculated from `$basePort`; use a different
+`$portOffset` for each additional trial so that every trial gets a distinct
+port.
+
+```powershell
+$trial = "sync-a"
+$portOffset = 0
+$mode = "synchronous"
+
+$port = $basePort + $portOffset
+$projectName = "recovery-$trial-final$resultNumber"
+$preflightReport = "results\preflight-$projectName.json"
+$loadReport = "results\load-$projectName.json"
+
+New-Item -ItemType Directory -Force results | Out-Null
+if (Get-NetTCPConnection -LocalPort $port -State Listen -ErrorAction SilentlyContinue) {
+    throw "Port $port is already in use. Choose another base port or port offset."
+}
+```
+
+For the four matched trials, use these settings, recalculating the derived
+variables (`$port`, `$projectName`, `$preflightReport`, and `$loadReport`) after
+each change:
+
+| Trial | `$trial` | `$portOffset` | `$mode` |
+|---|---|---:|---|
+| Synchronous A | `sync-a` | `0` | `synchronous` |
+| Synchronous B | `sync-b` | `1` | `synchronous` |
+| Asynchronous A | `async-a` | `2` | `asynchronous` |
+| Asynchronous B | `async-b` | `3` | `asynchronous` |
+
+For example, before the second trial, change the three trial settings and
+recalculate the derived values:
+
+```powershell
+$trial = "sync-b"
+$portOffset = 1
+$mode = "synchronous"
+
+$port = $basePort + $portOffset
+$projectName = "recovery-$trial-final$resultNumber"
+$preflightReport = "results\preflight-$projectName.json"
+$loadReport = "results\load-$projectName.json"
+```
+
+The same pattern applies to the asynchronous trials; change `$trial`,
+`$portOffset`, and `$mode` to the values in the table. Keep `$resultNumber`
+and `$basePort` unchanged for all four trials. If a selected port is occupied,
+choose a different base port once, or adjust the offsets while keeping all four
+ports distinct and free.
+
+### Start the trial and verify replication
+
+Start the Compose project. The environment variables are set only for this
+command; the values are passed into Compose when it creates the containers:
+
+```powershell
+$env:AIRLINE_PORT = "$port"
+$env:AIRLINE_REPLICATION_MODE = $mode
+docker compose --project-name $projectName up --pull always --build -d
 Remove-Item Env:\AIRLINE_PORT
 Remove-Item Env:\AIRLINE_REPLICATION_MODE
 ```
@@ -188,43 +246,47 @@ Remove-Item Env:\AIRLINE_REPLICATION_MODE
 Wait until the API and databases are healthy, then verify the standby mode:
 
 ```powershell
-docker compose --project-name recovery-sync-final4 ps
-Invoke-RestMethod "http://127.0.0.1:8098/health"
-Invoke-RestMethod "http://127.0.0.1:8098/admin/cluster/replication" | ConvertTo-Json -Depth 5
+docker compose --project-name $projectName ps
+Invoke-RestMethod "http://127.0.0.1:$port/health"
+Invoke-RestMethod "http://127.0.0.1:$port/admin/cluster/replication" | ConvertTo-Json -Depth 5
 ```
 
-For sync, `booking_standby` must show `state=streaming` and `sync_state=sync`.
-For async, it must show `state=streaming` and `sync_state=async`. Do not
-continue when the API is unhealthy or the standby state is wrong.
+For synchronous mode, `booking_standby` must show `state=streaming` and
+`sync_state=sync`. For asynchronous mode, it must show `state=streaming` and
+`sync_state=async`. Do not continue when the API is unhealthy or the standby
+state is wrong.
 
-### Preflight, load, and failure
+### Preflight, measured load, and failure
 
 Run the 20-second preflight. It must complete bookings with no errors:
 
 ```powershell
-uv run python airline\scripts\booking_load.py --url http://127.0.0.1:8098 --duration 20 --workers 4 --output results\preflight-recovery-sync-final4.json
-$preflight = Get-Content results\preflight-recovery-sync-final4.json -Raw | ConvertFrom-Json
+uv run python airline\scripts\booking_load.py --url "http://127.0.0.1:$port" --duration 20 --workers 4 --output $preflightReport
+$preflight = Get-Content $preflightReport -Raw | ConvertFrom-Json
 if ($preflight.bookings -lt 1 -or $preflight.errors -gt 0) { throw "Preflight failed; stop and diagnose." }
 ```
 
 Start the measured load in one terminal and leave it running:
 
 ```powershell
-uv run python airline\scripts\booking_load.py --url http://127.0.0.1:8098 --duration 60 --workers 8 --output results\load-recovery-sync-final4.json
+uv run python airline\scripts\booking_load.py --url "http://127.0.0.1:$port" --duration 60 --workers 32 --output $loadReport
 ```
 
-Start the drill from another terminal while the measured load is running. It waits for a new confirmed booking before stopping the primary.
-
+While the measured load is running, start the drill from another terminal at
+the repository root. First define the same trial variables in that terminal
+(the values must match the load terminal), then run:
 
 ```powershell
-uv run python airline\scripts\recovery_drill.py --project recovery-sync-final4 --port 8098 --mode synchronous --load-report results\load-recovery-sync-final4.json --load-report-timeout 300 --load-activity-timeout 30
+uv run python airline\scripts\recovery_drill.py --project $projectName --port $port --mode $mode --load-report $loadReport --load-report-timeout 300 --load-activity-timeout 30
 ```
+If the worker load does not trigger failover, increase number of workers above 32.
 
-The drill waits for an increase in confirmed bookings to verify live traffic before stopping the
-primary. It then promotes the standby, switches the API to it, and measures
-time until `/health` returns. After recovery it waits for the load report file, then compares confirmed booking IDs before
-and after promotion. The load report records booking-only commit,
-all-write commit, and API response timing separately.
+The drill waits for an increase in confirmed bookings to verify live traffic
+before stopping the primary. It then promotes the standby, switches the API
+to it, and measures the time until `/health` returns. After recovery it waits
+for the load report file, then compares confirmed booking IDs before and
+after promotion. The load report records booking-only commit, all-write
+commit, and API response timing separately.
 
 The load client may exit nonzero if a request times out during the planned
 outage. Preserve its JSON report and distinguish interrupted requests from
@@ -232,18 +294,29 @@ confirmed booking IDs missing after recovery. Never hide an error count; rerun
 or exclude a trial if its load failed before the planned outage or recorded no
 successful bookings.
 
+After the drill and load have finished, stop that trial's containers while
+keeping its data volume:
+
+```powershell
+docker compose --project-name $projectName down
+```
+
+Do not use `down --volumes` unless you intentionally want to delete that
+trial's database data. Do not reuse the same Compose project name for another
+trial after standby promotion.
+
 ### Four matched trials and figures
 
-Repeat the same sequence for two synchronous and two asynchronous trials.
-Choose unique project names and ports each time; for async set
-`AIRLINE_REPLICATION_MODE=asynchronous` at startup and pass
-`--mode asynchronous` to the matching drill. Keep each load and recovery
-report paired. Do not reuse any project that has already had its standby
-promoted. A different-duration load (such as a 300-second run) is supplemental
-and must not be mixed into the matched four-trial comparison.
+Repeat the sequence for two synchronous and two asynchronous trials using the
+settings table above. Keep each load and recovery report paired. Use identical
+60-second, 32-worker measured loads, the same machine, and the same failure
+procedure. The preflight is a separate short run and is not included in the
+measured data. A different-duration load (such as a 300-second run) is
+supplemental and must not be mixed into the matched four-trial comparison.
 
-Regenerate presentation charts from the four live-activity-verified reports using these exact
-paths:
+Regenerate presentation charts from the four live-activity-verified reports
+using the exact paths from your completed trials. For example, if the recovery
+drill created the four report files shown below, run:
 
 ```powershell
 uv run python airline\scripts\make_presentation_figures.py --recovery `
@@ -258,7 +331,7 @@ The generator writes commit-only latency, API response latency, recovery-time,
 and confirmed-booking-loss charts to `results\figures`. It rejects reports
 without measured commit-latency samples. The load generator's commit measurement
 is the time spent in PostgreSQL COMMIT, including synchronous standby
-acknowledgement in sync mode; it is not the full request time.
+acknowledgement in synchronous mode; it is not the full request time.
 
 ## 10. Regenerate all figures and diagrams
 

@@ -5,7 +5,7 @@ minimum_nodes = 1
 automatic_minimum_nodes = 2
 maximum_nodes = 8
 node_memory_mib = 256
-host_reserve_mib = 4096
+host_reserve_mib = 1024
 minimum_flights_per_node = 200
 years = [2027, 2028]
 
